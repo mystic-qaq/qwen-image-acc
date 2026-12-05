@@ -16,6 +16,11 @@
 文字 30 + 90 = 120 条，覆盖 `data/text_test.jsonl` 全集，两组 prompt 不重叠。
 所有生成的 seed 都是 42，分辨率 1024²，batch 1。
 
+**覆盖是对称的，注意差别**：文字 30 条集有全部 9 个配置（`base` `base-25` `base-16` `base-8`
+`turbo` `lightning` `dbcache` `taylorseer` `fp8`），但 90 条剩余集、GenEval-72、Clean-FID-128
+只做了 `base` / `turbo` / `lightning`。所以"减步类"和"缓存类"的质量结论只有 30 条文字集
+（105 个目标文字块）这一份证据，没有 GenEval / FID 侧的独立验证。
+
 ## 目录
 
 ```

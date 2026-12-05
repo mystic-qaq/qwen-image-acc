@@ -129,6 +129,9 @@ GenEval 分项（每桶 12 条）：`lightning` 的优势主要来自 counting�
   单种子分数系统性偏低，**只用于配置间相对比较，不要当论文数字**。
 - **Clean-FID 绝对值无意义**：128 张子集的上偏很大，三配置差 <5.5 属噪声范围内，
   只能说"没有配置出现分布崩坏"。
+- **覆盖不对称**：文字 30 条集有全部 9 个配置（含 `base-25`/`base-16`/`base-8`/`dbcache`/`taylorseer`），
+  但 90 条集、GenEval-72、COCO-128 只做了 `base`/`turbo`/`lightning`。所以减步与缓存类的质量判断
+  只有 30 条文字集（105 个目标块）这一份证据，没有 GenEval/FID 侧的独立验证。
 - **跨卡不能逐位复现**：同一 prompt/seed 在 4090 与 3090 的 base latent cosine 0.993–0.998、
   RGB PSNR 19.6–25.2 dB，结构一致但细节有别。所以质量比较一律同卡内做，表见
   `results/quality/tables.md` 第 5 节。

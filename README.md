@@ -69,9 +69,11 @@ $P tools/compare_runs.py --base runs/my/base --cand runs/my/mymethod \
 
 ## 质量评测（预算子集，3090 GPU 生成与评分）
 
-三套质量集都跑了，**不是冒烟**：文字 120 条、GenEval-72、COCO-128。全部在 3090 上生成
-（避免混卡），评分也在 3090 上做。所有数字由 `tools/quality_tables.py` 从逐图记录重算，
-OCR 文本、检测框、GenEval 判定都在 `results/quality/`。完整叙述见 `results/QUALITY_REPORT.md`。
+三套质量集都跑了，**不是冒烟**：文字 120 条、GenEval-72、COCO-128。其中 30 条测速复用的
+prompt 图直接取 4090 的解码结果，其余 90 条文字 + GenEval + COCO 在 3090 上生成
+（同一套内部不混卡），评分统一在 3090 上做。所有数字由 `tools/quality_tables.py`
+从逐图记录重算，OCR 文本、检测框、GenEval 判定都在 `results/quality/`。
+完整叙述见 `results/QUALITY_REPORT.md`。
 
 ### 文字质量 · 30 条配对测速集（4090 生成，30 图 / 105 个文字块 / 1675 字符）
 

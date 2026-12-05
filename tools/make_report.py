@@ -483,8 +483,7 @@ def main():
         A("")
 
     text = "\n".join(L)
-    (OUT / "BASELINE_4090_REPORT.md").write_text(text, encoding="utf-8", newline="
-")
+    (OUT / "BASELINE_4090_REPORT.md").write_bytes(text.encode("utf-8"))
     print(f"wrote results/BASELINE_4090_REPORT.md  ({len(text)} chars, latency presets: {list(latency)})")
 
 

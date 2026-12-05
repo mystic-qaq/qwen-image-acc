@@ -56,9 +56,24 @@ def main():
         points.append(("s2-uniform (2-step)*", 2.0, cer))
 
     fig, ax = plt.subplots(figsize=(7.5, 5))
+    label_pos = {
+        "ref (4-step)": (1.02, 0.3065, "left"),
+        "route T=200": (1.215, 0.3075, "left"),
+        "s3-b": (1.40, 0.3125, "left"),
+        "s3-uniform": (1.40, 0.3180, "left"),
+        "x0cache": (1.40, 0.3235, "left"),
+        "vcache": (1.40, 0.3290, "left"),
+        "taylor-a50": (1.40, 0.3360, "left"),
+        "vcache-s1": (1.36, 0.3620, "left"),
+        "s2-uniform (2-step)*": (1.97, 0.3930, "right"),
+    }
     for name, speedup, cer in points:
         ax.scatter(speedup, cer, s=60, zorder=3)
-        ax.annotate(name, (speedup, cer), textcoords="offset points", xytext=(6, 5), fontsize=9)
+        lx, ly, ha = label_pos[name]
+        ax.annotate(
+            name, xy=(speedup, cer), xytext=(lx, ly), ha=ha, va="center", fontsize=9,
+            arrowprops=dict(arrowstyle="-", lw=0.6, color="gray", shrinkA=2, shrinkB=3),
+        )
     ax.axhline(ref_cer, color="gray", ls="--", lw=1, alpha=0.6)
     ax.set_xlabel("speedup vs 4-step lightning (paired P50, RTX 3090)")
     ax.set_ylabel("text CER (30-prompt set, 105 spans)")

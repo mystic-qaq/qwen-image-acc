@@ -1,0 +1,98 @@
+W1202 03:59:56.439000 3095637 .venv/lib/python3.12/site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1202 03:59:56.473000 3095637 .venv/lib/python3.12/site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+/home/xy/image_acc/.venv/lib/python3.12/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]Loading pipeline components...:  67%|██████▋   | 2/3 [00:00<00:00,  3.13it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 107.44it/s]
+Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00,  3.72it/s]Loading pipeline components...: 100%|██████████| 3/3 [00:00<00:00,  3.58it/s]
+layout_test_005_42: 43426.8 ms, 14378 MiB
+longtext_en_164_42: 43994.7 ms, 14684 MiB
+longtext_en_177_42: 43966.2 ms, 14684 MiB
+longtext_en_62_42: 44001.6 ms, 14684 MiB
+longtext_en_25_42: 43990.0 ms, 14684 MiB
+layout_test_032_42: 43829.0 ms, 14684 MiB
+layout_test_003_42: 43839.4 ms, 14684 MiB
+layout_test_002_42: 43851.7 ms, 14684 MiB
+longtext_en_101_42: 43996.2 ms, 14684 MiB
+longtext_zh_169_42: 44078.8 ms, 14684 MiB
+longtext_en_111_42: 44105.5 ms, 14684 MiB
+layout_test_033_42: 43812.2 ms, 14684 MiB
+layout_test_038_42: 43808.4 ms, 14684 MiB
+longtext_en_9_42: 44034.4 ms, 14684 MiB
+longtext_en_179_42: 44023.6 ms, 14684 MiB
+longtext_zh_52_42: 44150.4 ms, 14684 MiB
+longtext_zh_9_42: 44009.6 ms, 14684 MiB
+layout_test_039_42: 43796.1 ms, 14684 MiB
+longtext_zh_46_42: 44035.1 ms, 14684 MiB
+longtext_zh_107_42: 43911.7 ms, 14684 MiB
+longtext_en_195_42: 43960.9 ms, 14684 MiB
+layout_test_037_42: 43723.6 ms, 14684 MiB
+longtext_en_168_42: 44049.7 ms, 14684 MiB
+longtext_en_45_42: 44022.9 ms, 14684 MiB
+longtext_zh_30_42: 43871.5 ms, 14716 MiB
+longtext_en_169_42: 44051.1 ms, 14716 MiB
+longtext_zh_25_42: 43951.4 ms, 14716 MiB
+longtext_zh_184_42: 43975.5 ms, 14716 MiB
+longtext_en_75_42: 44046.3 ms, 14716 MiB
+longtext_en_30_42: 43921.3 ms, 14716 MiB
+longtext_en_56_42: 44066.4 ms, 14716 MiB
+longtext_zh_168_42: 44015.3 ms, 14716 MiB
+layout_test_017_42: 43740.7 ms, 14716 MiB
+layout_test_011_42: 43746.5 ms, 14716 MiB
+longtext_zh_177_42: 44002.7 ms, 14716 MiB
+longtext_zh_37_42: 43893.1 ms, 14716 MiB
+longtext_en_10_42: 44001.5 ms, 14716 MiB
+longtext_en_138_42: 44037.2 ms, 14716 MiB
+layout_test_031_42: 43797.9 ms, 14716 MiB
+longtext_en_184_42: 44010.8 ms, 14716 MiB
+layout_test_004_42: 43814.2 ms, 14716 MiB
+longtext_zh_170_42: 44070.1 ms, 14716 MiB
+layout_test_016_42: 43822.7 ms, 14716 MiB
+layout_test_012_42: 43831.0 ms, 14716 MiB
+longtext_zh_164_42: 44012.9 ms, 14716 MiB
+longtext_en_29_42: 44023.2 ms, 14716 MiB
+longtext_en_35_42: 43982.3 ms, 14716 MiB
+longtext_zh_111_42: 44004.1 ms, 14716 MiB
+longtext_en_15_42: 44008.5 ms, 14716 MiB
+longtext_zh_29_42: 44003.8 ms, 14716 MiB
+longtext_zh_45_42: 44141.4 ms, 14716 MiB
+longtext_zh_63_42: 44017.1 ms, 14716 MiB
+longtext_en_183_42: 43981.7 ms, 14716 MiB
+layout_test_015_42: 43820.2 ms, 14716 MiB
+longtext_zh_101_42: 43985.0 ms, 14716 MiB
+longtext_zh_35_42: 43981.3 ms, 14716 MiB
+layout_test_014_42: 43814.9 ms, 14716 MiB
+longtext_zh_10_42: 44046.4 ms, 14716 MiB
+longtext_zh_15_42: 44021.4 ms, 14716 MiB
+layout_test_030_42: 43827.4 ms, 14716 MiB
+longtext_zh_114_42: 44148.9 ms, 14716 MiB
+longtext_en_3_42: 44026.7 ms, 14716 MiB
+layout_test_010_42: 43820.9 ms, 14716 MiB
+longtext_zh_195_42: 44027.2 ms, 14716 MiB
+longtext_zh_179_42: 44022.4 ms, 14716 MiB
+longtext_zh_135_42: 43980.7 ms, 14716 MiB
+longtext_en_121_42: 43981.3 ms, 14716 MiB
+longtext_en_135_42: 44014.3 ms, 14716 MiB
+longtext_en_46_42: 44059.5 ms, 14716 MiB
+longtext_zh_183_42: 44012.6 ms, 14716 MiB
+longtext_en_114_42: 44143.4 ms, 14716 MiB
+layout_test_027_42: 43817.4 ms, 14716 MiB
+longtext_en_170_42: 44081.6 ms, 14716 MiB
+longtext_zh_62_42: 44018.0 ms, 14716 MiB
+longtext_zh_75_42: 44072.4 ms, 14716 MiB
+layout_test_036_42: 43826.8 ms, 14716 MiB
+longtext_zh_138_42: 44065.1 ms, 14716 MiB
+longtext_en_107_42: 43993.4 ms, 14716 MiB
+longtext_en_37_42: 43908.6 ms, 14716 MiB
+longtext_zh_24_42: 43988.8 ms, 14716 MiB
+longtext_zh_126_42: 43969.1 ms, 14716 MiB
+longtext_en_126_42: 43907.2 ms, 14716 MiB
+longtext_zh_56_42: 44042.5 ms, 14716 MiB
+longtext_zh_3_42: 43955.7 ms, 14716 MiB
+longtext_zh_121_42: 43889.8 ms, 14716 MiB
+layout_test_026_42: 43778.9 ms, 14716 MiB
+longtext_en_63_42: 43997.5 ms, 14716 MiB
+longtext_en_52_42: 44188.7 ms, 15028 MiB
+layout_test_013_42: 43813.1 ms, 15028 MiB
+longtext_en_24_42: 43974.6 ms, 15028 MiB

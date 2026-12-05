@@ -1,0 +1,57 @@
+[32m[INFO] 2026-12-02 04:05:59,344 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-12-02 04:05:59,390 [RapidOCR] download_file.py:60: File exists and is valid: /home/xy/image_acc/.venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-12-02 04:05:59,391 [RapidOCR] main.py:63: Using /home/xy/image_acc/.venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx[0m
+[32m[INFO] 2026-12-02 04:05:59,719 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-12-02 04:05:59,720 [RapidOCR] download_file.py:60: File exists and is valid: /home/xy/image_acc/.venv/lib/python3.12/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-12-02 04:05:59,720 [RapidOCR] main.py:63: Using /home/xy/image_acc/.venv/lib/python3.12/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx[0m
+[32m[INFO] 2026-12-02 04:05:59,757 [RapidOCR] base.py:23: Using engine_name: onnxruntime[0m
+[32m[INFO] 2026-12-02 04:05:59,774 [RapidOCR] download_file.py:60: File exists and is valid: /home/xy/image_acc/.venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+[32m[INFO] 2026-12-02 04:05:59,774 [RapidOCR] main.py:63: Using /home/xy/image_acc/.venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx[0m
+{
+  "all": {
+    "images": 30,
+    "target_spans": 105,
+    "layout_relations": 42,
+    "characters": 1675,
+    "cer": 0.36955223880597016,
+    "exact_span_rate": 0.5428571428571428,
+    "missing_span_rate": 0.0,
+    "layout_relation_pass_rate": 1.0,
+    "text_layout_joint_pass_rate": 0.2777777777777778
+  },
+  "languages": {
+    "en": {
+      "images": 11,
+      "target_spans": 42,
+      "layout_relations": 11,
+      "characters": 1132,
+      "cer": 0.44787985865724383,
+      "exact_span_rate": 0.38095238095238093,
+      "missing_span_rate": 0.0,
+      "layout_relation_pass_rate": 1.0,
+      "text_layout_joint_pass_rate": 0.2
+    },
+    "mix": {
+      "images": 4,
+      "target_spans": 12,
+      "layout_relations": 12,
+      "characters": 64,
+      "cer": 0.265625,
+      "exact_span_rate": 0.4166666666666667,
+      "missing_span_rate": 0.0,
+      "layout_relation_pass_rate": 1.0,
+      "text_layout_joint_pass_rate": 0.0
+    },
+    "zh": {
+      "images": 15,
+      "target_spans": 51,
+      "layout_relations": 19,
+      "characters": 479,
+      "cer": 0.19832985386221294,
+      "exact_span_rate": 0.7058823529411765,
+      "missing_span_rate": 0.0,
+      "layout_relation_pass_rate": 1.0,
+      "text_layout_joint_pass_rate": 0.4444444444444444
+    }
+  }
+}

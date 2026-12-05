@@ -1,0 +1,24 @@
+No pretrained weights loaded for model 'ViT-H-14'. Model initialized randomly.
+HPSv2.1: 0.2643
+GenEval inputs: rental-results-4090/scored-3090/geneval/turbo/official-input
+/home/xy/image_acc/.venv-geneval/lib/python3.10/site-packages/mmcv/__init__.py:20: UserWarning: On January 1, 2023, MMCV will release v2.0.0, in which it will remove components related to the training process and add a data transformation module. In addition, it will rename the package names mmcv to mmcv-lite and mmcv-full to mmcv. See https://github.com/open-mmlab/mmcv/blob/master/docs/en/compatibility.md for more details.
+  warnings.warn(
+Function 'load_models' executed in 10.988s
+load checkpoint from local path: /home/xy/image_acc/models/geneval/mask2former_swin-s-p4-w7-224_lsj_8x2_50e_coco.pth
+Summary
+=======
+Total images: 72
+Total prompts: 72
+% correct images: 45.83%
+% correct prompts: 45.83%
+
+Task breakdown
+==============
+color_attr       = 16.67% (2 / 12)
+single_object    = 100.00% (12 / 12)
+colors           = 75.00% (9 / 12)
+position         = 8.33% (1 / 12)
+counting         = 25.00% (3 / 12)
+two_object       = 50.00% (6 / 12)
+
+Overall score (avg. over tasks): 0.45833

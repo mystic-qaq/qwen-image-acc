@@ -23,6 +23,6 @@ latents-*.tgz
 .vscode/
 _hashes.txt
 
-# 质量评测运行日志虽小但属于证据，保留
+# 质量评测的运行日志属于证据（几十 KB），全部保留
 !results/quality/logs/
-!results/quality/logs/*.log
+!results/quality/**/*.log

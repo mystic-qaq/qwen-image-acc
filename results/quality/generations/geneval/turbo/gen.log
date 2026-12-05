@@ -1,0 +1,80 @@
+W1202 05:06:36.331000 3187245 .venv/lib/python3.12/site-packages/torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1202 05:06:36.365000 3187245 .venv/lib/python3.12/site-packages/torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Unable to import `torchao` Tensor objects. This may affect loading checkpoints serialized with `torchao`
+/home/xy/image_acc/.venv/lib/python3.12/site-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
+Loading pipeline components...:   0%|          | 0/3 [00:00<?, ?it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 110.51it/s]
+Loading pipeline components...:  33%|███▎      | 1/3 [00:00<00:00,  6.45it/s]Loading pipeline components...: 100%|██████████| 3/3 [00:01<00:00,  2.80it/s]Loading pipeline components...: 100%|██████████| 3/3 [00:01<00:00,  2.97it/s]
+geneval_00492_42: 8638.5 ms, 14352 MiB
+geneval_00322_42: 8663.0 ms, 14352 MiB
+geneval_00217_42: 8671.6 ms, 14352 MiB
+geneval_00410_42: 8676.1 ms, 14352 MiB
+geneval_00069_42: 8683.3 ms, 14352 MiB
+geneval_00096_42: 8679.6 ms, 14354 MiB
+geneval_00497_42: 8690.7 ms, 14354 MiB
+geneval_00275_42: 8689.0 ms, 14354 MiB
+geneval_00210_42: 8689.5 ms, 14354 MiB
+geneval_00364_42: 8690.3 ms, 14354 MiB
+geneval_00074_42: 8692.0 ms, 14354 MiB
+geneval_00125_42: 8693.0 ms, 14354 MiB
+geneval_00468_42: 8690.9 ms, 14354 MiB
+geneval_00336_42: 8694.9 ms, 14354 MiB
+geneval_00230_42: 8691.1 ms, 14354 MiB
+geneval_00444_42: 8699.2 ms, 14354 MiB
+geneval_00016_42: 8697.7 ms, 14354 MiB
+geneval_00117_42: 8693.3 ms, 14354 MiB
+geneval_00511_42: 8699.1 ms, 14356 MiB
+geneval_00299_42: 8693.4 ms, 14356 MiB
+geneval_00190_42: 8693.7 ms, 14356 MiB
+geneval_00358_42: 8699.7 ms, 14356 MiB
+geneval_00068_42: 8692.8 ms, 14356 MiB
+geneval_00090_42: 8698.7 ms, 14356 MiB
+geneval_00464_42: 8700.9 ms, 14356 MiB
+geneval_00281_42: 8702.0 ms, 14356 MiB
+geneval_00200_42: 8694.1 ms, 14356 MiB
+geneval_00422_42: 8697.5 ms, 14356 MiB
+geneval_00036_42: 8694.4 ms, 14356 MiB
+geneval_00108_42: 8697.2 ms, 14356 MiB
+geneval_00550_42: 8700.9 ms, 14356 MiB
+geneval_00340_42: 8699.9 ms, 14356 MiB
+geneval_00250_42: 8695.4 ms, 14356 MiB
+geneval_00361_42: 8693.6 ms, 14356 MiB
+geneval_00059_42: 8696.8 ms, 14356 MiB
+geneval_00127_42: 8694.4 ms, 14356 MiB
+geneval_00480_42: 8694.2 ms, 14356 MiB
+geneval_00306_42: 8692.5 ms, 14356 MiB
+geneval_00252_42: 8694.0 ms, 14356 MiB
+geneval_00379_42: 8693.7 ms, 14356 MiB
+geneval_00005_42: 8695.0 ms, 14356 MiB
+geneval_00084_42: 8692.0 ms, 14356 MiB
+geneval_00493_42: 8690.1 ms, 14356 MiB
+geneval_00341_42: 8690.1 ms, 14356 MiB
+geneval_00216_42: 8686.8 ms, 14356 MiB
+geneval_00425_42: 8691.3 ms, 14356 MiB
+geneval_00028_42: 8691.0 ms, 14356 MiB
+geneval_00113_42: 8691.8 ms, 14356 MiB
+geneval_00547_42: 8691.6 ms, 14356 MiB
+geneval_00282_42: 8700.6 ms, 14356 MiB
+geneval_00199_42: 8709.2 ms, 14356 MiB
+geneval_00424_42: 8694.6 ms, 14356 MiB
+geneval_00040_42: 8693.7 ms, 14356 MiB
+geneval_00082_42: 8695.6 ms, 14356 MiB
+geneval_00466_42: 8693.3 ms, 14356 MiB
+geneval_00329_42: 8700.7 ms, 14356 MiB
+geneval_00236_42: 8699.6 ms, 14356 MiB
+geneval_00435_42: 8698.4 ms, 14356 MiB
+geneval_00014_42: 8699.7 ms, 14356 MiB
+geneval_00147_42: 8695.0 ms, 14356 MiB
+geneval_00542_42: 8701.6 ms, 14356 MiB
+geneval_00323_42: 8730.1 ms, 14356 MiB
+geneval_00258_42: 8735.1 ms, 14356 MiB
+geneval_00452_42: 8739.5 ms, 14356 MiB
+geneval_00010_42: 8749.5 ms, 14356 MiB
+geneval_00116_42: 8746.5 ms, 14356 MiB
+geneval_00454_42: 8737.6 ms, 14356 MiB
+geneval_00342_42: 8741.6 ms, 14356 MiB
+geneval_00186_42: 8744.7 ms, 14356 MiB
+geneval_00433_42: 8744.4 ms, 14356 MiB
+geneval_00067_42: 8740.4 ms, 14356 MiB
+geneval_00118_42: 8741.8 ms, 14356 MiB

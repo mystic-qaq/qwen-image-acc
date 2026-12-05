@@ -21,3 +21,4 @@ latents-*.tgz
 .DS_Store
 .idea/
 .vscode/
+_hashes.txt

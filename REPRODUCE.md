@@ -64,6 +64,11 @@ $P run_baselines.py parity --model base --limit 3 --steps 8 --output runs/parity
 bash run_trial.sh runs/trial          # 10 个配置 × 3 条，产出 status.tsv / speed-summary.json / gpu-hours.tsv
 ```
 
+正式配对测速**必须成对做**：先在你这张卡上跑 `base`，再跑候选，中间不要重启进程以外的东西。
+`score_general.py summarize` 要求两份记录的 `physical_gpu` / `host` / `platform` 完全相等才给加速比
+（跨机器会返回 `None`，这是防止拿别人的卡当分母）；日常迭代用 `tools/compare_runs.py`，
+它只要求 prompt 集、分辨率、seed 一致，并会把你的 `base` 与发布值做漂移核对。
+
 正式配对测速（本仓库的数字出自这条命令）：
 
 ```bash
@@ -102,14 +107,20 @@ $P score_general.py fid --prompts data/paid_coco128.jsonl --run runs/coco/base-r
 
 VAE 用 FP32 独立进程解码；`denoise_ms` 里不含解码，解码单独记在 `isolated_vae_ms`。
 
+跑完想确认评分环境是否正常，可以和 `results/quality-scaffold/` 里的 12/6/4 条验证结果对量级：
+base 的文字 CER 应在 1% 量级、`exact_span_rate` 约 93%、布局通过率 100%；
+6 张图上的 HPSv2.1 约 0.22。对不上先查 OCR 语言设置与检测阈值，不要直接怀疑模型。
+
 ## 5. 重新生成本报告
 
 ```bash
-python tools/make_report.py     # 读 results/records/**/samples.jsonl，重算所有数字
-python tools/make_chart.py      # 延迟柱状图 + 延迟-步数线性图
+python tools/make_report.py     # 读 results/records/**/samples.jsonl，重算所有数字，写 results/BASELINE_4090_REPORT.md
+python tools/make_chart.py      # 延迟柱状图 + 延迟-步数线性图（需要 pip install matplotlib，推理环境里没有）
 ```
 
 报告里没有一个手填的数字：p50/p95、加速比、bootstrap 区间、显存、GPU-hours 全部从原始记录计算。
+**已验证**：用本仓库提交的 `results/records/` 重跑 `make_report.py`，输出与
+`results/BASELINE_4090_REPORT.md` 逐字节一致。串过这条链路，说明记录是完整自洽的。
 
 ## 踩过的坑（复现时容易再遇到）
 

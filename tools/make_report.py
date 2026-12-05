@@ -6,8 +6,11 @@ import random
 import statistics as st
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-OUT = ROOT / "out"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "results"
+LAT = "records"
+QUANT = "records-quant"
+SMOKE = "records-smoke"
 
 STEPS = {"base": 40, "base-25": 25, "base-16": 16, "base-8": 8, "turbo": 8,
          "lightning": 4, "dbcache": 40, "taylorseer": 40, "int8": 40, "fp8": 40}
@@ -32,12 +35,20 @@ def load(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def lat_rows(preset):
+    return load(OUT / LAT / preset / "samples.jsonl")
+
+
+def smoke_rows(preset):
+    return load(OUT / SMOKE / preset / "samples.jsonl")
+
+
 def rows(run, preset):
     return load(OUT / run / preset / "samples.jsonl")
 
 
 def runinfo(run, preset):
-    p = OUT / run / preset / "run.json"
+    p = OUT / (LAT if run == "4090-latency" else run) / preset / "run.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
 
 
@@ -73,12 +84,12 @@ def fmt(v, nd=1):
 def main():
     latency = {}
     for p in ORDER:
-        r = rows("4090-latency", p)
+        r = lat_rows(p)
         if r:
             latency[p] = r
     trial = {}
     for p in ORDER:
-        r = rows("4090-trial", p)
+        r = smoke_rows(p)
         if r:
             trial[p] = r
 
@@ -153,7 +164,7 @@ def main():
     A("| 配置 | 实验作用 | 状态 | 步数 | P50 秒 | s/步 | 峰值预留 GiB |")
     A("|---|---|---|---:|---:|---:|---:|")
     status = {}
-    sp = OUT / "4090-trial" / "status.tsv"
+    sp = OUT / SMOKE / "status.tsv"
     if sp.is_file():
         for line in sp.read_text(encoding="utf-8").splitlines():
             if "\t" in line:
@@ -344,7 +355,7 @@ def main():
     # ---- 量化候选专章 ----
     import statistics as _st
     qrows = []
-    for name, path in (("int8wo", OUT / "4090-quant" / "int8wo" / "samples.jsonl"),):
+    for name, path in (("int8wo", OUT / QUANT / "int8wo" / "samples.jsonl"),):
         if path.is_file():
             qrows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     A("## 九、量化候选实测与阻断")
@@ -472,8 +483,9 @@ def main():
         A("")
 
     text = "\n".join(L)
-    (ROOT / "BASELINE_4090_REPORT.md").write_text(text, encoding="utf-8")
-    print(f"wrote BASELINE_4090_REPORT.md  ({len(text)} chars, latency presets: {list(latency)})")
+    (OUT / "BASELINE_4090_REPORT.md").write_text(text, encoding="utf-8", newline="
+")
+    print(f"wrote results/BASELINE_4090_REPORT.md  ({len(text)} chars, latency presets: {list(latency)})")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,37 @@
+{
+  "checkpoint": "HPS_v2.1_compressed.pt",
+  "hpsv2.1": 0.21683756510416666,
+  "images": 6,
+  "per_image": [
+    {
+      "id": "geneval_00000",
+      "sample_id": "geneval_00000_42",
+      "hpsv2.1": 0.2276611328125
+    },
+    {
+      "id": "geneval_00080",
+      "sample_id": "geneval_00080_42",
+      "hpsv2.1": 0.1566162109375
+    },
+    {
+      "id": "geneval_00179",
+      "sample_id": "geneval_00179_42",
+      "hpsv2.1": 0.2142333984375
+    },
+    {
+      "id": "geneval_00259",
+      "sample_id": "geneval_00259_42",
+      "hpsv2.1": 0.2423095703125
+    },
+    {
+      "id": "geneval_00353",
+      "sample_id": "geneval_00353_42",
+      "hpsv2.1": 0.1982421875
+    },
+    {
+      "id": "geneval_00453",
+      "sample_id": "geneval_00453_42",
+      "hpsv2.1": 0.261962890625
+    }
+  ]
+}

@@ -5,13 +5,20 @@ import json
 import statistics as st
 from pathlib import Path
 
-import matplotlib
+try:
+    import matplotlib
+except ImportError:
+    raise SystemExit(
+        "make_chart.py 需要 matplotlib（推理环境里没有，所以没进依赖锁）：\n"
+        "    pip install matplotlib"
+    )
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
-ROOT = Path(__file__).resolve().parent
-OUT = ROOT / "out"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "results"
+LAT = "records"
 ORDER = ["base", "base-25", "base-16", "base-8", "turbo", "lightning", "dbcache", "taylorseer", "fp8"]
 STEPS = {"base": 40, "base-25": 25, "base-16": 16, "base-8": 8, "turbo": 8,
          "lightning": 4, "dbcache": 40, "taylorseer": 40, "fp8": 40}
@@ -27,7 +34,7 @@ plt.rcParams["axes.unicode_minus"] = False
 
 
 def load(preset):
-    f = OUT / "4090-latency" / preset / "samples.jsonl"
+    f = OUT / LAT / preset / "samples.jsonl"
     if not f.is_file():
         return None
     rows = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -79,6 +86,6 @@ ax2.grid(alpha=0.3)
 ax2.legend(fontsize=9)
 
 fig.tight_layout()
-target = ROOT / "latency_4090.png"
+target = OUT / "latency_4090.png"
 fig.savefig(target, dpi=170)
 print("wrote", target)

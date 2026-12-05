@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+*.egg-info/
+
+# 运行产物（体积大、可重跑）
+runs/
+*.log
+logs/
+
+# 大件二进制：权重与 latent 包不入库
+models/
+*.safetensors
+!embeddings/**/*.safetensors
+latents-*.tgz
+*.tar
+*.tgz
+
+# 编辑器/系统
+.DS_Store
+.idea/
+.vscode/

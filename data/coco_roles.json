@@ -1,0 +1,5 @@
+{
+  "source": "COCO 2017 validation captions",
+  "selection": "first annotation ID per image; sorted image IDs",
+  "samples": 5000
+}

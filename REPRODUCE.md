@@ -1,0 +1,123 @@
+# 复现步骤
+
+分两段：**3090 侧**准备权重与预编码 → **租用机（4090）侧**测速 → **回 3090** 解码与评分。
+文本编码器不上租用机，这是能把 BF16 DiT 塞进 24 GB 的前提。
+
+## 0. 环境
+
+```bash
+# 租用机 / 本地服务器通用
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python \
+  --index https://download.pytorch.org/whl/cu130 --default-index https://pypi.org/simple \
+  --index-strategy unsafe-best-match --constraint requirements-linux-lock.txt \
+  --requirement requirements-inference.txt
+```
+
+锁定版本见 `harness/requirements-linux-lock.txt`，关键项：
+
+| 包 | 版本 |
+|---|---|
+| torch / torchvision | 2.12.1+cu130 / 0.27.1+cu130 |
+| diffusers | 0.43.0 |
+| transformers | 5.24.1 |
+| cache-dit | 1.5.7 |
+| torchao | 0.18.0 |
+
+`python -c 'import torch; assert torch.cuda.get_device_capability(0) >= (8,9)'` —— FP8 路径要求 sm_89 以上。
+
+## 1. 拉权重（不要手工下载）
+
+```bash
+python harness/fetch_assets.py base turbo lightning --check --denoise-only
+```
+
+`harness/asset-lock.json` 固定了每个仓库的 revision 与逐文件 SHA256。租用机只需要
+**DiT + VAE + processor**，不需要两个文本编码器（约省 17.5 GB）。
+
+## 2. 预编码（3090 侧，有文本编码器的机器）
+
+`harness/run_baselines.py encode` 按官方 revision 加载 `text_encoder` 与 `processor`，用 BF16、
+`image=None`、单 prompt 调 `encode_prompt`，只保存 `prompt_embeds` 与可能为空的 `prompt_embeds_mask`
+到 CPU。文件名是 prompt 的 sha256，metadata 里写入编码器 revision 与 prompt 哈希，回放时强制校验。
+
+```bash
+P=.venv/bin/python
+$P run_baselines.py encode --model base
+$P run_baselines.py encode --model turbo
+```
+
+**本仓库 `embeddings/` 已含 30 条配对集的预编码**，测试这批 prompt 时可直接跳过这一步。
+换新 prompt 才需要重跑 encode。
+
+同机回放对拍（可选，用于确认回放与原生编码逐位一致）：
+
+```bash
+$P run_baselines.py parity --model base --limit 3 --steps 8 --output runs/parity-base
+```
+
+## 3. 测速（租用机）
+
+先用冒烟集确认路径与显存，再放量：
+
+```bash
+bash run_trial.sh runs/trial          # 10 个配置 × 3 条，产出 status.tsv / speed-summary.json / gpu-hours.tsv
+```
+
+正式配对测速（本仓库的数字出自这条命令）：
+
+```bash
+P=.venv/bin/python
+for p in base base-25 base-16 base-8 turbo lightning dbcache taylorseer; do
+  $P run_baselines.py generate --preset $p \
+     --prompts data/paid_latency.jsonl --seeds 42 \
+     --warmup 1 --height 1024 --width 1024 --latent-only --output runs/lat/$p
+done
+$P score_general.py summarize --base runs/lat/base --output runs/lat/speed-summary.json \
+   runs/lat/base-25 runs/lat/base-16 runs/lat/base-8 runs/lat/turbo runs/lat/lightning \
+   runs/lat/dbcache runs/lat/taylorseer
+$P score_general.py estimate --summary runs/lat/speed-summary.json > runs/lat/gpu-hours.tsv
+```
+
+要点：
+
+- `--latent-only`：只存 latent，省磁盘也省时间；解码留到 3090。
+- `--warmup 1`：预热不计入统计，但会用第一条 prompt 跑一整轮。
+- 半途中断可用**同一命令同一输出目录**续跑（按 `sample_id` 已完成的会跳过）。
+- **不要**给 40 步配置开 `--profile`。实测 profiler trace 在一个 40 步 int8 配置上膨胀到 3.0 GB，
+  解析阶段的 `key_averages()` 会把进程拖死数分钟，得不偿失。要拆内核时间，单独跑一个短 profile。
+
+## 4. 解码与评分（回 3090）
+
+```bash
+P=.venv/bin/python
+$P run_baselines.py decode --run runs/lat/base --output runs/lat/base-rgb --limit 4
+$P evaluate_text.py --prompts data/paid_latency.jsonl --run runs/lat/base-rgb
+$P score_general.py hps   --prompts data/paid_geneval72.jsonl --run runs/geneval/base-rgb --output runs/geneval/base-rgb/hps.json
+$P score_general.py geneval-input --prompts data/paid_geneval72.jsonl --run runs/geneval/base-rgb --output runs/geneval/base-rgb/official-input
+.venv-geneval/bin/python run_geneval.py runs/geneval/base-rgb/official-input --out runs/geneval/base-rgb/geneval.jsonl
+$P score_general.py fid --prompts data/paid_coco128.jsonl --run runs/coco/base-rgb \
+   --references models/coco/val2017 --scratch runs/coco/base-rgb/fid-input --output runs/coco/base-rgb/fid.json
+```
+
+VAE 用 FP32 独立进程解码；`denoise_ms` 里不含解码，解码单独记在 `isolated_vae_ms`。
+
+## 5. 重新生成本报告
+
+```bash
+python tools/make_report.py     # 读 results/records/**/samples.jsonl，重算所有数字
+python tools/make_chart.py      # 延迟柱状图 + 延迟-步数线性图
+```
+
+报告里没有一个手填的数字：p50/p95、加速比、bootstrap 区间、显存、GPU-hours 全部从原始记录计算。
+
+## 踩过的坑（复现时容易再遇到）
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `pip install` 报依赖已满足，但 `import torch` 缺模块 | 半途中断的传输留下空目录，`dist-info` 却还在 | 删掉残缺包目录重装；或直接用镜像自带 torch，再补装其余 |
+| 1024² 解码 OOM | BF16 DiT 与 FP32 VAE 同进程驻留 | 去噪与解码分进程 |
+| profiler trace 数 GB、进程假死 | 40 步 × 全量活动 trace | 不给正式循环开 profile |
+| 2048² 解码 OOM | 分辨率翻 4 倍、注意力超线性 | `decode --vae-tiling`；去噪峰值约 16.1 GiB，24 GB 卡可承受 |
+| `TorchAO` INT4 报 `Requires mslk >= 1.0.0` | `mslk` 不在 PyPI | 本环境下 INT4 权重路径不可用，见报告第九节 |
+| 缓存类配置看起来"步数没变快" | `denoise_ms/steps` 按名义 40 步折算 | 用 `samples.jsonl` 里的 `cache_blocks[].cached_steps` 算实际前向数 |

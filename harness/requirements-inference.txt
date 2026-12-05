@@ -1,0 +1,10 @@
+torch==2.12.1+cu130
+torchvision==0.27.1+cu130
+diffusers==0.43.0
+transformers==5.24.1
+accelerate==1.16.0
+safetensors==0.8.0
+cache-dit==1.5.7
+torchao==0.18.0
+peft
+pillow

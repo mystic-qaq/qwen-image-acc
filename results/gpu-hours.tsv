@@ -1,0 +1,9 @@
+Preset	latency	text_dev	text_test	geneval	coco_fid
+base-16	0.07 h	0.22 h	0.55 h	5.08 h	11.49 h
+base-25	0.11 h	0.34 h	0.86 h	7.94 h	17.95 h
+base-8	0.03 h	0.11 h	0.28 h	2.54 h	5.75 h
+dbcache	0.07 h	0.23 h	0.58 h	5.38 h	12.16 h
+fp8	0.17 h	0.53 h	1.32 h	12.18 h	27.53 h
+lightning	0.02 h	0.06 h	0.14 h	1.29 h	2.92 h
+taylorseer	0.07 h	0.23 h	0.58 h	5.38 h	12.17 h
+turbo	0.03 h	0.11 h	0.28 h	2.54 h	5.75 h

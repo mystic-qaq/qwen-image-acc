@@ -1,0 +1,13 @@
+{
+  "selection_rng_seed": 20261201,
+  "latent_seed": 42,
+  "latency_prompts": 30,
+  "remaining_text_prompts": 90,
+  "geneval_prompts": 72,
+  "coco_prompts": 128,
+  "notes": [
+    "The latency outputs can be reused for text evaluation.",
+    "GenEval-72 and Clean-FID-128 are budgeted subsets. Report limited coverage explicitly.",
+    "The full protocol may use additional seeds when paid time and budget permit."
+  ]
+}

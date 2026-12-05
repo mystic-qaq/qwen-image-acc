@@ -1,0 +1,10 @@
+base	fail
+base	pass
+base-25	pass
+base-16	pass
+base-8	pass
+turbo	pass
+lightning	pass
+dbcache	pass
+taylorseer	pass
+int8	fail

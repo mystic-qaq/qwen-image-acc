@@ -1,7 +1,14 @@
 # qwen-image-acc
 
-Qwen-Image-2.1 文生图在**单张 RTX 4090（24 GB）**上的去噪延迟基线，附冻结的输入、预编码条件、
-计时口径与逐图原始记录。目的是让不同方法在同一批 prompt、同一批 embedding、同一个计时定义下可比。
+**视觉模型推理加速课程项目**：Qwen-Image-2.1 文生图在**着重保证文字质量、尽可能保证通用质量**
+前提下的极致推理加速。仓库包含两个阶段的工作：
+
+1. **基线阶段（已定稿）**：单张 RTX 4090（24 GB）上的去噪延迟基线与完整质量评测，
+   附冻结的输入、预编码条件、计时口径与逐图原始记录，让不同方法在同一批 prompt、
+   同一批 embedding、同一个计时定义下可比。
+2. **T 轴探索（2026-12-05，进行中）**：在最强基线 4 步 Lightning 之上做时间步维度加速，
+   最优 3 步调度再拿 **1.33×**（通用质量无损），并给出块级缓存的负面结果与文字失效边界诊断。
+   见 [`results/T_AXIS_REPORT.md`](results/T_AXIS_REPORT.md)。
 
 - 主指标：1024×1024、batch size 1 的**单图去噪延迟** `denoise_ms`（`p50` / `p95` / 同卡加速比）。
 - 参照集：`data/paid_latency.jsonl` 的 30 条 prompt，seed 42，一次跑完 30 条。
@@ -35,6 +42,36 @@ Qwen-Image-2.1 文生图在**单张 RTX 4090（24 GB）**上的去噪延迟基�
 
 完整报告：速度部分 `results/BASELINE_4090_REPORT.md`，质量部分 `results/QUALITY_REPORT.md`。
 图表：`results/latency_4090.png`；质量表格：`results/quality/tables.md`。
+
+## T 轴探索：4 步 Lightning 之上再加速（3090 侧，2026-12-05）
+
+小组分工 W×H / T / INFRA 三条正交线，本仓库当前推进 **T（时间步）轴**：
+在 4 步蒸馏已榨干 90% 时间冗余的前提下，继续抠整步与层级的计算冗余。
+全部为 3090 同卡配对实验（分母 = 同批重测的 lightning，P50 4.32 s），
+代码 `harness/t_axis.py`，完整报告 [`results/T_AXIS_REPORT.md`](results/T_AXIS_REPORT.md)。
+
+| 配置 | 等效步数 | 加速比 vs lightning | CER（30 条） | GenEval-72 | HPSv2.1 |
+|---|---:|---:|---:|---:|---:|
+| lightning 4 步（ref） | 4.00 | 1.00× | 0.303 | 0.569 | 0.2762 |
+| **s3-b：3 步 σ=[1,.65,.30]** | 3.00 | **1.33×** | 0.319（+0.016，不显著） | **0.583** | **0.2764** |
+| 字符路由：≤200 字符走 3 步 | ~3.1 | 1.28× | **0.303（持平）** | — | — |
+| 块级 Δ-Cache 跳 24 层 | 3.25 | 1.22× | 0.363（负面结果） | — | — |
+| 2 步（崩塌点） | 2.00 | 2.00× | 0.391 | — | — |
+
+![T 轴帕累托前沿](results/taxis30/pareto.png)
+
+四条核心结论：
+
+1. **整步级 4→3 可行**：3 步调度通用质量无损（GenEval/HPS 不降），混合文本代价统计不显著；
+   但 90 条长文本集上**长中文有真实代价**（zh CER 0.176→0.233），这是 3 步的失效边界。
+2. **块级 Δ-Cache 是负面结果**：单层组缓存几乎零代价，但多层同跳误差复合超线性，
+   同预算下全面劣于整步减步；TaylorSeer 式外推补偿在 4 步模型上灾难性放大误差。
+3. **文字敏感层与漂移度错位**：block 12–15 是"文字专责段"，漂移幅度贪心识别不了它；
+   4 步模型相邻步块级漂移是 40 步 base 中后期的 4–6 倍（`results/taxis/drift_heatmap.png`）。
+4. **T 轴安全上限约 1.33×**：再往上必须付出可测量的文字代价，主力加速应交给 W×H 与 INFRA。
+
+> 口径提醒：T 轴数字均为 3090 探索口径；4090 正式加速比需租卡同机配对重测
+> （按每步成本恒定折算，s3-b 预期 ≈1.58 s/张）。共享 GPU 污染过的计时已按步数比折算并标注。
 
 ## 你能复现什么，不能复现什么
 
@@ -141,18 +178,24 @@ GenEval 分项（每桶 12 条）：`lightning` 的优势主要来自 counting�
 ## 仓库结构
 
 ```
+Method/          课题方向笔记（idea.md：T 轴三层递进方案）
 data/            冻结的 prompt 集（paid_sets.json 记录抽样种子）
   paid_latency.jsonl        30 条配对测速集（速度表全部出自这一份）
   paid_text_remaining.jsonl 另外 90 条文字测试（与上面合计 120 条文字集）
   paid_geneval72.jsonl      GenEval 预算子集 72 条
   paid_coco128.jsonl        Clean-FID 预算子集 128 条
+  t_debug8.jsonl            T 轴 8 条调试子集（取自 30 条集）
   text_test.jsonl geneval.jsonl coco_fid.jsonl  完整集
 embeddings/      30 条配对集的预编码条件（base/ 与 turbo/，文件名是 prompt 的 sha256）
 harness/         计时与评分脚本、依赖锁定、权重清单（asset-lock.json）
   quality/           质量评测的实际运行脚本（OCR / GenEval / COCO / 解码调度）
+  t_axis.py          T 轴实验：整步变体 / 块级 Δ-cache / 漂移 profiling
+  t_batch*.sh        T 轴五批实验的服务器驱动脚本
+  t_psnr.py          变体间像素 PSNR 核对
 results/         报告、图表、汇总、逐图原始记录
   BASELINE_4090_REPORT.md   速度报告（十章，含量化定论）
   QUALITY_REPORT.md         质量报告原件（3090 侧，120/72/128）
+  T_AXIS_REPORT.md          T 轴探索报告（方法、数据、负面结果、边界）
   records/           每个配置的 samples.jsonl（30 条）与 run.json
   records-quant/     W8A16 的记录
   records-smoke/     冒烟试验（3 条/配置）
@@ -166,10 +209,18 @@ results/         报告、图表、汇总、逐图原始记录
     tables.md          由 tools/quality_tables.py 自动生成，勿手改
     summary.json       机器可读汇总
   quality-scaffold/  12/6/4 条的评分链路自检（对量级用，不是结论）
+  taxis/             T 轴 Tier 1 调试集 + 漂移 profiling + 读图核对样张
+  taxis30/           T 轴 30 条确认集（含 pareto.png）
+  taxis2/ taxis3/    阶段敏感度扫描 / 预算策略对照（含 skip-map）
+  taxis4/ taxis5/    σ 网格精调 / 2 步崩塌点 + 90 条长文本验证
+  geneval-t/         T 轴配置的 GenEval-72 + HPS 记录
 samples/         解码样图
   quality/text/      9 配置 × 3 个代表性 prompt（按逐图 CER 差异挑的）
   quality/parity-3090/  3090 侧同 prompt 的对照图
 tools/           报告/图表/质量表格生成，以及 compare_runs.py 配对比较
+  t_axis_tables.py   T 轴速度-质量表（配对 bootstrap）
+  t_drift_analysis.py / t_drift_heatmap.py   漂移统计与热力图
+  t_stage_analysis.py / t_pareto.py          阶段敏感度表 / 帕累托图
 ```
 
 ## 我要测自己的方法，怎么接？

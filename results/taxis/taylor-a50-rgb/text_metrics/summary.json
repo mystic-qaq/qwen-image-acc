@@ -1,0 +1,48 @@
+{
+  "all": {
+    "images": 8,
+    "target_spans": 31,
+    "layout_relations": 7,
+    "characters": 716,
+    "cer": 0.2988826815642458,
+    "exact_span_rate": 0.6129032258064516,
+    "missing_span_rate": 0.0,
+    "layout_relation_pass_rate": 0.8571428571428571,
+    "text_layout_joint_pass_rate": 0.0
+  },
+  "languages": {
+    "en": {
+      "images": 5,
+      "target_spans": 19,
+      "layout_relations": 4,
+      "characters": 572,
+      "cer": 0.34440559440559443,
+      "exact_span_rate": 0.5789473684210527,
+      "missing_span_rate": 0.0,
+      "layout_relation_pass_rate": 0.75,
+      "text_layout_joint_pass_rate": 0.0
+    },
+    "mix": {
+      "images": 1,
+      "target_spans": 3,
+      "layout_relations": 3,
+      "characters": 16,
+      "cer": 0.3125,
+      "exact_span_rate": 0.3333333333333333,
+      "missing_span_rate": 0.0,
+      "layout_relation_pass_rate": 1.0,
+      "text_layout_joint_pass_rate": 0.0
+    },
+    "zh": {
+      "images": 2,
+      "target_spans": 9,
+      "layout_relations": 0,
+      "characters": 128,
+      "cer": 0.09375,
+      "exact_span_rate": 0.7777777777777778,
+      "missing_span_rate": 0.0,
+      "layout_relation_pass_rate": null,
+      "text_layout_joint_pass_rate": null
+    }
+  }
+}

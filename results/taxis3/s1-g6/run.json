@@ -1,0 +1,57 @@
+{
+  "preset": "lightning",
+  "width": 1024,
+  "height": 1024,
+  "seeds": [
+    42
+  ],
+  "prompts_sha256": "b810e4e332304dc6d59179cc55bd5bf158d33c8ae1b076e680c3564245e35575",
+  "prompt_ids": [
+    "layout_test_000",
+    "layout_test_021",
+    "layout_test_035",
+    "longtext_zh_185",
+    "longtext_zh_139",
+    "longtext_en_185",
+    "longtext_en_79",
+    "longtext_en_192"
+  ],
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "physical_gpu": "a18415ed-ab33-13ed-c924-6f2927771e33",
+  "host": "s3090",
+  "device": "cuda:0",
+  "capability": [
+    8,
+    6
+  ],
+  "libraries": {
+    "torch": "2.12.1+cu130",
+    "diffusers": "0.43.0",
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+    "peft": "0.22.0",
+    "torchao": "0.18.0",
+    "cache-dit": "1.5.7"
+  },
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "warmup": 1,
+  "num_inference_steps": 4,
+  "true_cfg_scale": 1.0,
+  "use_kv_cache": false,
+  "sigmas": [
+    1.0,
+    0.75,
+    0.5,
+    0.25
+  ],
+  "t_variant": "blockcache",
+  "skip_map": {
+    "1": [
+      24,
+      25,
+      26,
+      27
+    ]
+  },
+  "gamma": 0.0
+}

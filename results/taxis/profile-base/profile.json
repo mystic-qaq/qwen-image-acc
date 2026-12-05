@@ -1,0 +1,18 @@
+{
+  "preset": "base",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "prompt_ids": [
+    "layout_test_000",
+    "layout_test_021",
+    "layout_test_035",
+    "longtext_zh_185",
+    "longtext_zh_139",
+    "longtext_en_185",
+    "longtext_en_79",
+    "longtext_en_192"
+  ],
+  "height": 1024,
+  "width": 1024,
+  "num_inference_steps": 40,
+  "use_kv_cache": true
+}

@@ -22,3 +22,7 @@ latents-*.tgz
 .idea/
 .vscode/
 _hashes.txt
+
+# 质量评测运行日志虽小但属于证据，保留
+!results/quality/logs/
+!results/quality/logs/*.log

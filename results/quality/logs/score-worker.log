@@ -1,0 +1,19 @@
+SCORE geneval:base 04:53:16
+OK geneval:base 04:56:09
+SCORE text-remaining:base 05:07:09
+OK text-remaining:base 05:10:03
+SCORE text-remaining:turbo 05:10:03
+OK text-remaining:turbo 05:12:49
+SCORE text-remaining:lightning 05:14:49
+OK text-remaining:lightning 05:17:39
+SCORE geneval:turbo 05:17:39
+OK geneval:turbo 05:20:27
+SCORE geneval:lightning 05:20:27
+OK geneval:lightning 05:23:16
+SCORE coco:lightning 05:30:16
+OK coco:lightning 05:33:30
+SCORE coco:turbo 05:36:30
+OK coco:turbo 05:39:37
+SCORE coco:base 05:40:37
+OK coco:base 05:43:50
+SCORE_WORKER_FINISHED 05:43:50

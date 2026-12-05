@@ -1,0 +1,78 @@
+{
+  "a": "rental-results-4090/runs/4090-latency/base",
+  "b": "rental-results-4090/quality-work/parity-3090-base",
+  "samples": [
+    {
+      "sample_id": "layout_test_021_42",
+      "latent": {
+        "key": "latent",
+        "shape": [
+          1,
+          4096,
+          64
+        ],
+        "cosine": 0.9981134533882141,
+        "rel_l2": 0.06114133819937706,
+        "mse": 0.005759393330663443
+      },
+      "rgb": {
+        "size": [
+          1024,
+          1024
+        ],
+        "psnr_db": 25.20680146552848,
+        "pearson": 0.9771198034286499,
+        "mean_abs_diff_255": 2.024449348449707,
+        "max_abs_diff_255": 219.0
+      }
+    },
+    {
+      "sample_id": "longtext_en_185_42",
+      "latent": {
+        "key": "latent",
+        "shape": [
+          1,
+          4096,
+          64
+        ],
+        "cosine": 0.9932318925857544,
+        "rel_l2": 0.11620556563138962,
+        "mse": 0.019736887887120247
+      },
+      "rgb": {
+        "size": [
+          1024,
+          1024
+        ],
+        "psnr_db": 20.34228030245285,
+        "pearson": 0.9613583087921143,
+        "mean_abs_diff_255": 6.173739910125732,
+        "max_abs_diff_255": 255.0
+      }
+    },
+    {
+      "sample_id": "longtext_zh_185_42",
+      "latent": {
+        "key": "latent",
+        "shape": [
+          1,
+          4096,
+          64
+        ],
+        "cosine": 0.9926857948303223,
+        "rel_l2": 0.12075598537921906,
+        "mse": 0.020353196188807487
+      },
+      "rgb": {
+        "size": [
+          1024,
+          1024
+        ],
+        "psnr_db": 19.57050585078983,
+        "pearson": 0.9507689476013184,
+        "mean_abs_diff_255": 5.6064300537109375,
+        "max_abs_diff_255": 255.0
+      }
+    }
+  ]
+}

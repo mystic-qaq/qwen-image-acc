@@ -1,0 +1,9 @@
+START text-remaining:base gpu=4 03:59:51
+OK text-remaining:base 05:06:44
+START text-remaining:lightning gpu=4 05:06:44
+OK text-remaining:lightning 05:13:55
+START geneval:lightning gpu=4 05:13:55
+OK geneval:lightning 05:19:38
+START coco:lightning gpu=4 05:19:38
+OK coco:lightning 05:29:25
+QUEUE_FINISHED gpu=4 05:29:25

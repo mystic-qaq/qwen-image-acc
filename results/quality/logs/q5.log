@@ -1,0 +1,9 @@
+START geneval:base gpu=5 03:59:51
+OK geneval:base 04:52:59
+START text-remaining:turbo gpu=5 04:52:59
+OK text-remaining:turbo 05:06:31
+START geneval:turbo gpu=5 05:06:31
+OK geneval:turbo 05:17:20
+START coco:turbo gpu=5 05:17:20
+OK coco:turbo 05:36:18
+QUEUE_FINISHED gpu=5 05:36:18

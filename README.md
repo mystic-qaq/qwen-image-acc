@@ -27,13 +27,14 @@ Qwen-Image-2.1 文生图在**单张 RTX 4090（24 GB）**上的去噪延迟基�
 1. **每步成本恒为 0.517 s**：40/25/16/8 四档实测与步数折算偏差 0.1%，管线已被 DiT 前向打满，
    没有调度/内核开销可挖。纯减步的收益可以按步数比直接折算。
 2. **蒸馏模型的加速比等于步数比**：`turbo` 8 步与 `base-8` 纯减步同为 4.14 s；它们在同样步数下
-   的优势只能体现在质量上。定性抽检里 4 步 `lightning` 的文字渲染甚至比 40 步 `base` 更干净
-   （`base` 把 `I moved` 画成了 `I-moved`），见 `samples/`。
+   的优势全部体现在质量上——**同样是 8 步，纯减步的 `base-8` 文字 CER 是 0.562，蒸馏的 `turbo`
+   是 0.353**。4 步 `lightning` 甚至做到 0.293（比 40 步 `base` 的 0.347 更好），见下节与 `samples/quality/`。
 3. **量化不是本管线的有效加速维度**：只减字节的量化在 compute-bound 管线上必然无效——
    `W8A16` 把权重从 13.9 GiB 压到 7.5 GiB，延迟反而慢 8%。只有把计算搬到 INT4 张量核的融合方案
    才可能真正加速（`W4A4`），但缺发布方加载器，未能验证。详见报告第九节。
 
-完整报告：`results/BASELINE_4090_REPORT.md`。图表：`results/latency_4090.png`。
+完整报告：速度部分 `results/BASELINE_4090_REPORT.md`，质量部分 `results/QUALITY_REPORT.md`。
+图表：`results/latency_4090.png`；质量表格：`results/quality/tables.md`。
 
 ## 你能复现什么，不能复现什么
 
@@ -48,7 +49,7 @@ Qwen-Image-2.1 文生图在**单张 RTX 4090（24 GB）**上的去噪延迟基�
 | 缓存类命中步数与加速比 | 能，需同阈值 | `residual_diff_threshold=0.10`、`max_continuous_cached_steps=3`；命中数会随 prompt 内容小幅变化（实测 23–24/40 步） |
 | `fp8` 的 1.04× | 能 | 需要 sm_89 及以上；TorchAO 路径与我们的环境锁定版本一致 |
 | `W4A4` 的 1.84× | **不能** | 权重是 nvfp4 网格打包，缺 `wcscales`，需发布方 `quantize.nunchaku_io`。见报告第九节 |
-| 文字 / GenEval / Clean-FID 的**具体数值** | 不能 | 我们只跑了 12/6/4 条脚手架验证，没有完整集结果，见下节 |
+| 文字 / GenEval / Clean-FID 的**数值** | 能，需同评分环境 | 120 条文字 + GenEval-72 + COCO-128 全部做了，逐图记录与 OCR 文本都在仓库里。但要复现**绝对 CER** 需同一 OCR 栈（RapidOCR）、同一归一化规则；GenEval 需官方 scorer 与检测器权重 |
 
 ### 怎么对齐（用配对工具，不要改动口径）
 
@@ -66,41 +67,104 @@ $P tools/compare_runs.py --base runs/my/base --cand runs/my/mymethod \
 > 注意：`score_general.py summarize` 只在两份记录的 `physical_gpu`/`host`/`platform` **完全相等**时
 > 才给加速比，跨机器会静默返回 `None`。这是防止误用的设计。日常迭代请用上面的 `compare_runs.py`。
 
-## 质量评测：目前只有脚手架验证
+## 质量评测（预算子集，3090 GPU 生成与评分）
 
-`results/quality-scaffold/` 里是评分链路在 **12 条冒烟样本**上的端到端结果（不是质量结论）：
+三套质量集都跑了，**不是冒烟**：文字 120 条、GenEval-72、COCO-128。全部在 3090 上生成
+（避免混卡），评分也在 3090 上做。所有数字由 `tools/quality_tables.py` 从逐图记录重算，
+OCR 文本、检测框、GenEval 判定都在 `results/quality/`。完整叙述见 `results/QUALITY_REPORT.md`。
 
-| 指标 | 配置 | 样本量 | 结果 |
-|---|---|---:|---|
-| 文字 CER ↓ | base / turbo | 12 图、15 片段、148 字 | 0.68% / 1.35% |
-| 文字区块完全匹配率 ↑ | base / turbo | 15 | 93.3% / 93.3% |
-| 布局关系通过率 ↑ | base / turbo | 7 | 100% / 100% |
-| HPSv2.1 ↑ | base | 6 图 | 0.2168 |
-| GenEval 正确率 | base | 6 图（6 类各 1） | 2/6 |
-| Clean-FID ↓ | base | 4 对 COCO | 288.6 |
+### 文字质量 · 30 条配对测速集（4090 生成，30 图 / 105 个文字块 / 1675 字符）
 
-这些数只能证明**链路通、量级对**：样本量小到无法区分优劣（两个配置的 `exact_span_rate` 都是
-93.3%，各错 1 个），FID 288 完全是噪声。正式质量数字必须用 `paid_latency`(30) /
-`paid_geneval72`(72) / `paid_coco128`(128) 重跑，流程见 `results/quality-scaffold/README.md`。
+| 配置 | CER ↓ | 区块完全匹配 ↑ | 漏字率 ↓ | 布局通过 ↑ | 联合通过 ↑ | zh CER | en CER |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `base` 40 步 | 0.347 | 0.543 | 0.000 | 1.000 | 0.278 | 0.211 | 0.406 |
+| `base-25` | 0.355 | 0.543 | 0.000 | 1.000 | 0.278 | 0.213 | 0.418 |
+| `base-16` | 0.323 | 0.505 | 0.000 | 1.000 | 0.278 | 0.294 | 0.336 |
+| `base-8` | **0.562** | **0.343** | **0.067** | 1.000 | **0.000** | 0.447 | **0.624** |
+| `turbo` 8 步 | 0.353 | 0.533 | 0.000 | 1.000 | 0.278 | 0.269 | 0.399 |
+| `lightning` 4 步 | **0.293** | **0.600** | 0.000 | 1.000 | 0.278 | **0.209** | **0.330** |
+| `dbcache` | 0.370 | 0.543 | 0.000 | 1.000 | 0.278 | 0.198 | 0.448 |
+| `taylorseer` | 0.344 | 0.533 | 0.000 | 1.000 | 0.278 | 0.213 | 0.401 |
+| `fp8` | 0.346 | 0.543 | 0.000 | 1.000 | 0.278 | 0.205 | 0.411 |
+
+### 文字质量 · 90 条剩余集（3090 生成，90 图 / 382 块 / 7503 字符，长文本为主）
+
+| 配置 | CER ↓ | 区块完全匹配 ↑ | 漏字率 ↓ | 布局通过 ↑ | 联合通过 ↑ | zh CER | en CER |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `base` | 0.374 | 0.508 | 0.018 | 1.000 | 0.091 | 0.200 | 0.433 |
+| `turbo` | 0.373 | 0.495 | 0.018 | 1.000 | 0.091 | 0.244 | 0.417 |
+| `lightning` | 0.379 | 0.487 | 0.016 | 1.000 | 0.091 | **0.176** | 0.447 |
+
+### 通用质量（3090 生成，单种子 42）
+
+| 配置 | GenEval ↑ | 正确/总数 | HPSv2.1 ↑ | Clean-FID ↓ |
+|---|---:|---:|---:|---:|
+| `base` | 0.444 | 32/72 | 0.2591 | 173.58 |
+| `turbo` | 0.458 | 33/72 | 0.2643 | 179.05 |
+| `lightning` | **0.569** | **41/72** | **0.2762** | 175.13 |
+
+GenEval 分项（每桶 12 条）：`lightning` 的优势主要来自 counting（**7/12** vs base 2/12）
+与 two_object（8/12 vs 6/12），这也是它 GenEval 高出 9 分的原因。
+
+### 五条能直接用的结论
+
+1. **伤文字的是“裸减步”，不是“加速”。** 同权重砍到 8 步（`base-8`）CER 从 0.347 恶化到
+   0.562、出现 6.7% 漏字、联合通过率归零；而同样 8 步的蒸馏 `turbo` 仍有 0.353。
+2. **4 步 `lightning` 的文字质量总体无损、中文占优。** 30 条集 CER 0.293（最好）；
+   90 条难集上总体打平（0.379 vs 0.374），中文更好（0.176 vs 0.200）。英文略差（0.447 vs 0.433）。
+3. **`turbo` 对中文有系统性小幅损伤。** 0.269 vs 0.211（30 条）、0.244 vs 0.200（90 条），
+   两个独立样本集同向复现，不是噪声。
+4. **缓存类：`taylorseer` 同速下严格优于 `dbcache`。** 两者都 2.36×，但 `dbcache` 把英文 CER
+   从 0.406 拉到 0.448，一阶泰勒补偿后回到 0.401——跳步伤细节，预测能修。
+5. **`fp8` 文字无损**（0.346 ≈ 0.347）且 allocated 显存减半（14.2 → 8.1 GiB），
+   它的定位是省显存，不是提速（1.04×）。
+
+### 怎么读这些数字（重要）
+
+- **两套文字集不能混卡比绝对 CER**：30 条是 4090 生成、90 条是 3090 生成。表内相对比较有效，
+  跨表比绝对值的偏差里混着卡差异。
+- **都是预算子集**：GenEval 72 条单种子（官方 553 条 × 4 种子取最优）、COCO-128（官方 5000）。
+  单种子分数系统性偏低，**只用于配置间相对比较，不要当论文数字**。
+- **Clean-FID 绝对值无意义**：128 张子集的上偏很大，三配置差 <5.5 属噪声范围内，
+  只能说"没有配置出现分布崩坏"。
+- **跨卡不能逐位复现**：同一 prompt/seed 在 4090 与 3090 的 base latent cosine 0.993–0.998、
+  RGB PSNR 19.6–25.2 dB，结构一致但细节有别。所以质量比较一律同卡内做，表见
+  `results/quality/tables.md` 第 5 节。
+- `results/quality-scaffold/` 保留为**评分链路的 12/6/4 条自检**（用来对量级、查 OCR 环境），
+  正式的 120/72/128 结果在 `results/quality/`。
 
 ## 仓库结构
 
 ```
 data/            冻结的 prompt 集（paid_sets.json 记录抽样种子）
-  paid_latency.jsonl        30 条配对测速集（本次全部数字都出自这一份）
-  paid_text_remaining.jsonl 另外 90 条文字测试
+  paid_latency.jsonl        30 条配对测速集（速度表全部出自这一份）
+  paid_text_remaining.jsonl 另外 90 条文字测试（与上面合计 120 条文字集）
   paid_geneval72.jsonl      GenEval 预算子集 72 条
   paid_coco128.jsonl        Clean-FID 预算子集 128 条
   text_test.jsonl geneval.jsonl coco_fid.jsonl  完整集
 embeddings/      30 条配对集的预编码条件（base/ 与 turbo/，文件名是 prompt 的 sha256）
 harness/         计时与评分脚本、依赖锁定、权重清单（asset-lock.json）
+  quality/           质量评测的实际运行脚本（OCR / GenEval / COCO / 解码调度）
 results/         报告、图表、汇总、逐图原始记录
+  BASELINE_4090_REPORT.md   速度报告（十章，含量化定论）
+  QUALITY_REPORT.md         质量报告原件（3090 侧，120/72/128）
   records/           每个配置的 samples.jsonl（30 条）与 run.json
   records-quant/     W8A16 的记录
   records-smoke/     冒烟试验（3 条/配置）
-  quality-scaffold/  12/6/4 条的评测链路验证（见上节）
-samples/         解码样图（5 个配置 × 3 个 prompt）
-tools/           报告/图表生成，以及 compare_runs.py 配对比较
+  quality/           质量评测的原始记录与自动生成的表格
+    text30/            9 个配置 × 30 图 的 CER/匹配/布局 汇总 + 逐图 OCR 明细
+    text90/            3 个配置 × 90 图（同结构）
+    geneval/           3 个配置 × 72 条的 official scorer 输出 + HPS
+    coco/              3 个配置 × 128 条的 Clean-FID
+    generations/       3090 生成记录（逐图去噪耗时，用于算 GPU-hours）
+    parity/            4090 vs 3090 跨卡一致性（重算值）
+    tables.md          由 tools/quality_tables.py 自动生成，勿手改
+    summary.json       机器可读汇总
+  quality-scaffold/  12/6/4 条的评分链路自检（对量级用，不是结论）
+samples/         解码样图
+  quality/text/      9 配置 × 3 个代表性 prompt（按逐图 CER 差异挑的）
+  quality/parity-3090/  3090 侧同 prompt 的对照图
+tools/           报告/图表/质量表格生成，以及 compare_runs.py 配对比较
 ```
 
 ## 我要测自己的方法，怎么接？

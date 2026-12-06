@@ -3,6 +3,11 @@
 这里放的是**跑出来的东西**，不是结论。数字由 `tools/quality_tables.py` 从这些记录重算，
 生成 `tables.md` 与 `summary.json`；叙述性结论见 `../QUALITY_REPORT.md` 与根目录 README。
 
+> **〔口径勘误 2026-12-06〕** 本目录的文字 CER / 完全匹配为 **v1 历史口径**，约八成编辑数
+> 为匹配/标点假错（审计见 `../TEXT_CER_AUDIT.md`）。**正式质量结论以 v2 为准**：
+> `../TEXT_METRICS_V2.md` + `../text_v2/`（span_accuracy，314 条人工金标准回归全一致）。
+> 本目录记录保留作逐图核对与历史复现之用。GenEval/HPS/Clean-FID 记录不受影响。
+
 ## 评测了什么
 
 | 集合 | prompt 文件 | 条数 | 生成卡 | 评分 | 指标 |

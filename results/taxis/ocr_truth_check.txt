@@ -1,0 +1,16 @@
+== results/quality/text30/base layout_test_020
+OCR: 展览指南 | 入口 | HALL | 750 | 757
+  span title: target='展览指南' match='展览指南' edits=0
+  span left: target='入口 750' match='750' edits=2
+  span right: target='HALL 757' match='HALL' edits=3
+== results/taxis30/ref-rgb/text_metrics layout_test_019
+OCR: 周末渡船 | 左区 | 右区 | 749 | 756
+  span title: target='周末渡船' match='周末渡船' edits=0
+  span left: target='左区 749' match='749' edits=2
+  span right: target='右区 756' match='右区 756' edits=0
+== results/taxis30/s3-b-rgb/text_metrics longtext_en_190
+OCR: Honestly, chasing my tail | seems like a great idea. | Why is it always | zz  o y | drama with dogs? | How do you | Simple. | relax all day | Less chasing, | without a mission?! | more sleeping.
+  span text0: target="Honestly, chasing my tail seems like a great idea. But now I'm dizzy!" match='Honestly, chasing my tail' edits=35
+  span text1: target='Why is it always drama with dogs?' match='drama with dogs?' edits=13
+  span text2: target='How do you relax all day without a mission?!' match='without a mission?!' edits=19
+  span text3: target='Simple. Less chasing, more sleeping.' match='more sleeping.' edits=19

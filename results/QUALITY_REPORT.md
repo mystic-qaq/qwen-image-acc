@@ -6,6 +6,12 @@
 > 文中所有表格数字都能从本仓库 `results/quality/` 的逐图记录重算：
 > `python tools/quality_tables.py` 生成 `results/quality/tables.md`，与本文件逐项一致
 > （速度表见 `results/BASELINE_4090_REPORT.md`，质量记录的口径说明见 `results/quality/README.md`）。
+>
+> **〔2026-12-06 勘误注记〕** 本报告的 CER 采用 v1 评分口径（阅读序连续拼接 + 保留标点）。
+> 审计（`TEXT_CER_AUDIT.md`）证明该口径约八成编辑数为匹配/标点假错，另含艺术字 OCR 误读；
+> 30 条集人工审计后真实字形错误率各配置均 ≈0.3–0.4%，配置间差异在噪声内。
+> 修正口径（order-free span 覆盖率 + 标点归一化）见 `TEXT_METRICS_V2.md` 与
+> `harness/score_text_v2.py`；本文件数字保留作历史口径，不再作为质量结论依据。
 
 ## 1. 摘要
 

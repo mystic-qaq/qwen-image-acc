@@ -188,3 +188,26 @@ python tools/t_stage_analysis.py && python tools/t_pareto.py
 原始记录索引：`results/taxis/`（Tier 1 调试集 + profiling）、`results/taxis30/`（30 条确认）、
 `results/taxis2/`（阶段敏感度 + skip-map）、`results/taxis3/`（预算策略）、
 `results/taxis4/`（网格精调）、`results/geneval-t/`（GenEval）、`results/taxis5/`（2 步崩塌 + 90 条验证）。
+
+## 九、v2 口径附录（2026-12-06 评测链路修正后）
+
+文字 CER 审计（`TEXT_CER_AUDIT.md`）证明 v1 口径约八成编辑数为假错。修正评分器
+`harness/score_text_v2.py`（order-free span 覆盖率 + 标点归一化）在 314 span 人工金标准上
+回归 314/314 一致。本报告正文保留 v1 数字作历史口径，**质量结论以 v2 为准**
+（主表见 `TEXT_METRICS_V2.md`）：
+
+| 配置 | span_accuracy（30 条） | span_accuracy（90 条） |
+|---|---:|---:|
+| ref 4 步 | 0.943 | 0.788 |
+| s3-b 3 步 | 0.924（审计字形口径 0.971 = ref） | 0.770 |
+| vcache-s1 | 0.857 | — |
+| s2-uniform 2 步 | 0.790 | — |
+| bc24-uniform / bc24-greedy（8 题） | 0.710 / 0.548（ref 0.935） | — |
+
+要点更新：
+
+1. §3.1 的"+0.016 CER（不显著）"在 v2 下为 −0.019 span_accuracy，且该 2 span 差经金标准
+   判定为 **OCR 误读噪声**（模型渲染正确）——3 步在 30 条集上真实质量与 4 步持平。
+2. §4.3 块级缓存负面结果在 v2 下更强（0.45–0.71 vs ref 0.935），结论不变。
+3. §1 结论 2 的长中文边界在 v2 下保留（90 条集净 −7 span，zh_177 等目视确认真实崩坏）。
+4. 2 步崩塌点区分度恢复：0.790 vs 健康配置 0.92–0.94。

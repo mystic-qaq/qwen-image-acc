@@ -1,0 +1,7 @@
+{
+  "images": 8,
+  "target_spans": 31,
+  "characters": 682,
+  "span_accuracy": 0.7096774193548387,
+  "cer_punct": 0.0747800586510264
+}

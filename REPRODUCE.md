@@ -113,6 +113,17 @@ base 的文字 CER 应在 1% 量级、`exact_span_rate` 约 93%、布局通过�
 
 > 注意：脚手架那 12 条是**短文本海报**，CER 天然低；正式 120 条文字集以长文本为主，
 > base 的 CER 是 0.35 量级（见 `results/quality/tables.md`）。不要拿 0.7% 去对 35% 而以为跑错了。
+>
+> **〔2026-12-06 起〕** 上述 CER 为 v1 历史口径（含匹配/标点假错，见 `results/TEXT_CER_AUDIT.md`）。
+> 正式质量结论请用 v2 评分器：
+>
+> ```bash
+> $P harness/score_text_v2.py --runs runs/lat/base-rgb/text_metrics ... \
+>    --out results/text_v2 --gold results/taxis/audit_gold.jsonl
+> ```
+>
+> 主指标 span_accuracy（order-free、去标点），副指标 cer_punct；
+> 金标准回归必须 agree=314 disagree=0。主表见 `results/TEXT_METRICS_V2.md`。
 
 ### 4.1 完整质量评测（我们实际跑的那一套）
 

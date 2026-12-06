@@ -12,7 +12,7 @@ v2 metrics per target span:
 
 Reads v1 per_image.jsonl (which stores the raw OCR boxes); never re-runs OCR.
 The frozen evaluate_text.py is untouched. Gold regression labels from the
-human audit (results/text_scoring/audit_gold.jsonl) are checked with --gold.
+human audit (results/text_scoring/audit/audit_gold.jsonl) are checked with --gold.
 """
 
 import argparse

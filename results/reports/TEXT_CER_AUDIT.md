@@ -2,7 +2,7 @@
 
 日期：2026-12-06 · 状态：审计定稿（30 条集全量人工读图 + 90 条集抽检）
 工具：`tools/t_cer_audit.py`（三种重评分口径）、`tools/t_audit_sheets.py`（读图接触表）
-原始证据：`results/taxis/audit_spans.jsonl`（2158 span 逐条重评分）、`results/taxis/audit-sheets/`（接触表 + 索引）、`results/taxis/visual/`
+原始证据：`results/text_scoring/audit_spans.jsonl`（2158 span 逐条重评分）、`results/text_scoring/audit-sheets/`（接触表 + 索引）、`results/text_scoring/audit/visual/`
 
 ## 0. 问题
 
@@ -90,7 +90,7 @@ B2b 的 21 个 span 人工裁判：
 2. OCR 栈升级：艺术字/手写体/宽字距中文用 VLM-OCR（Qwen2.5-VL 类）复核，
    或保留 RapidOCR 但对本审计识别出的高误读字体类别加人工抽检。
 3. **〔已落地〕** 本审计的接触表与逐 span 判定已固化为**人工金标准子集**
-   `results/taxis/audit_gold.jsonl`（314 span，双标签）；v2 评分器在其上回归
+   `results/text_scoring/audit_gold.jsonl`（314 span，双标签）；v2 评分器在其上回归
    **314/314 一致**，后续任何评分器改动先跑该回归。
 4. 已发布报告中的绝对 CER 与"lightning 文字最优"表述加勘误注记（见 T_AXIS_REPORT §7）。
 

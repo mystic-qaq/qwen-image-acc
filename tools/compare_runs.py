@@ -15,7 +15,7 @@ What this tool enforces instead:
 Usage:
   python tools/compare_runs.py --base runs/my/base --cand runs/my/lightning
   python tools/compare_runs.py --base runs/my/base --cand runs/my/a runs/my/b \
-      --ref results/records/base
+      --ref results/speed_4090/records/base
 """
 
 import argparse

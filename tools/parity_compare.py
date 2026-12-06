@@ -8,7 +8,7 @@ Requires torch + safetensors (+ Pillow for the RGB part). Run it in the
 inference venv, e.g.:
 
     python tools/parity_compare.py \
-        --a runs/4090/base --b runs/3090/base --output results/quality/parity/parity.json
+        --a runs/4090/base --b runs/3090/base --output results/quality_3090/parity/parity.json
 """
 
 import argparse

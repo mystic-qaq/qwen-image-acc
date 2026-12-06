@@ -1,7 +1,7 @@
 """Summarize T-axis Tier 1 runs: paired speed vs ref + OCR quality.
 
-Reads results/taxis/<variant>/samples.jsonl and
-results/taxis/<variant>-rgb/text_metrics/summary.json (copied back from the
+Reads results/t_axis/step_debug8/<variant>/samples.jsonl and
+results/t_axis/step_debug8/<variant>-rgb/text_metrics/summary.json (copied back from the
 3090 server). Prints a markdown table; no hand-entered numbers.
 """
 
@@ -34,7 +34,7 @@ def paired_bootstrap(base, cand, rounds=2000, seed=0):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "taxis")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "t_axis" / "step_debug8")
     parser.add_argument("--variants", nargs="*", default=ORDER)
     args = parser.parse_args()
 

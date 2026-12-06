@@ -1,7 +1,7 @@
 """Heatmaps and dynamics comparison from block-delta drift profiles.
 
-Reads results/taxis/drift_<preset>.csv (from t_drift_analysis.py) and writes
-results/taxis/drift_heatmap.png and drift_dynamics.png.
+Reads results/t_axis/drift/drift_<preset>.csv (from t_drift_analysis.py) and writes
+results/t_axis/drift/drift_heatmap.png and drift_dynamics.png.
 """
 
 import argparse
@@ -30,7 +30,7 @@ def load_table(root, preset):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "taxis")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "t_axis" / "drift")
     args = parser.parse_args()
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.2))

@@ -1,6 +1,6 @@
 """Aggregate block-delta drift profiles into (step x block) tables.
 
-Reads results/taxis/profile-<preset>/drift.jsonl (copied from the server),
+Reads results/t_axis/drift/profile-<preset>/drift.jsonl (copied from the server),
 writes drift_<preset>.csv and prints the most cache-stable (step, block) pairs.
 """
 
@@ -37,7 +37,7 @@ def aggregate(root, preset):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "taxis")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "t_axis" / "drift")
     args = parser.parse_args()
 
     for preset in ("lightning", "base"):

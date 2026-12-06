@@ -2,7 +2,7 @@
 
 日期：2026-12-05 · 状态：探索阶段定稿（开题汇报用）
 机器：Server3090（RTX 3090 24 GB，共享服务器）· 环境同 `REPRODUCE.md` 锁定版本
-代码：`harness/t_axis.py`（新增，未改动冻结的 baseline harness）· 原始记录：`results/taxis*/`
+代码：`harness/t_axis.py`（新增，未改动冻结的 baseline harness）· 原始记录：`results/t_axis/`（step_debug8 / step_confirm30 / stage_scan / budget / grid / step2_90set / lit_debug8 / lit_confirm30）
 
 > **口径声明。** 本报告全部为 3090 上的**同卡配对**实验：分母是同一次批处理里重测的
 > `lightning`（4 步，P50 4.32 s），不是 4090 发布值。`denoise_ms` 定义、embedding 回放、
@@ -71,14 +71,14 @@
 **〔2026-12-06 晚更新〕图已改用 v2 口径**：纵轴 = 1 − span_accuracy（0.057–0.21），
 旧 v1 CER 版本含约八成假错、量级误导，已废弃；正文 v1 数字仅作历史口径保留（见 §9）。
 
-![Pareto](taxis30/pareto.png)
+![Pareto](../t_axis/step_confirm30/pareto.png)
 
 ## 四、Tier 2：层-时 Δ-Cache 诊断与负面结果
 
 ### 4.1 漂移诊断（32 Block × 相邻步，8 题平均）
 
-![heatmap](taxis/drift_heatmap.png)
-![dynamics](taxis/drift_dynamics.png)
+![heatmap](../t_axis/drift/drift_heatmap.png)
+![dynamics](../t_axis/drift/drift_dynamics.png)
 
 | 模型 | 相邻步块级残差相对 L1 漂移（均值） |
 |---|---|
@@ -182,14 +182,14 @@ $P evaluate_text.py --prompts data/paid_latency.jsonl --run runs/taxis30/s3-b-rg
 $P t_axis.py profile --preset lightning --prompts data/t_debug8.jsonl --output runs/taxis/profile-lightning
 $P t_axis.py gen --variant blockcache --skip-map '{"2":[0,1,2,3]}' --prompts data/t_debug8.jsonl --output runs/bc-demo
 # 本地重算表格与图
-python tools/t_axis_tables.py --root results/taxis30 --variants ref s3-uniform s3-b vcache x0cache taylor-a50 vcache-s1
+python tools/t_axis_tables.py --root results/t_axis/step_confirm30 --variants ref s3-uniform s3-b vcache x0cache taylor-a50 vcache-s1
 python tools/t_drift_analysis.py && python tools/t_drift_heatmap.py
 python tools/t_stage_analysis.py && python tools/t_pareto.py
 ```
 
-原始记录索引：`results/taxis/`（Tier 1 调试集 + profiling）、`results/taxis30/`（30 条确认）、
-`results/taxis2/`（阶段敏感度 + skip-map）、`results/taxis3/`（预算策略）、
-`results/taxis4/`（网格精调）、`results/geneval-t/`（GenEval）、`results/taxis5/`（2 步崩塌 + 90 条验证）。
+原始记录索引：`results/t_axis/step_debug8/`（Tier 1 调试集 + profiling）、`results/t_axis/step_confirm30/`（30 条确认）、
+`results/t_axis/stage_scan/`（阶段敏感度 + skip-map）、`results/t_axis/budget/`（预算策略）、
+`results/t_axis/grid/`（网格精调）、`results/t_axis/geneval72/`（GenEval）、`results/t_axis/step2_90set/`（2 步崩塌 + 90 条验证）。
 
 ## 九、v2 口径附录（2026-12-06 评测链路修正后）
 
@@ -216,9 +216,9 @@ python tools/t_stage_analysis.py && python tools/t_pareto.py
 
 ## 十、文献对照补充实验（2026-12-06 晚，细读原文后补做）
 
-细读三篇锚点论文全文后补做的公平对照与理论验证。原始记录：`results/taxis6/`（8 题）、
-`results/taxis7/`（30 条确认 + ta12）；v2 评分：`results/text_v2/`（30 条）、
-`results/text_v2_debug8/`（8 题，分开存放避免同名覆盖）。批处理：`harness/t_batch6/7/8.sh`。
+细读三篇锚点论文全文后补做的公平对照与理论验证。原始记录：`results/t_axis/lit_debug8/`（8 题）、
+`results/t_axis/lit_confirm30/`（30 条确认 + ta12）；v2 评分：`results/text_scoring/v2/`（30 条）、
+`results/text_scoring/v2_debug8/`（8 题，分开存放避免同名覆盖）。批处理：`harness/t_batch6/7/8.sh`。
 
 ### 10.1 文献事实核对（摘要 + 全文）
 

@@ -6,7 +6,7 @@
 python tools/parity_compare.py \
   --a runs/4090/base --b runs/3090/base \
   --rgb-a runs/4090/base-rgb --rgb-b runs/3090/base-rgb \
-  --output results/quality/parity/parity.json
+  --output results/quality_3090/parity/parity.json
 ```
 
 ## 这次比较的两侧

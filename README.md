@@ -8,7 +8,7 @@
    同一批 embedding、同一个计时定义下可比。
 2. **T 轴探索（2026-12-05，进行中）**：在最强基线 4 步 Lightning 之上做时间步维度加速，
    最优 3 步调度再拿 **1.33×**（通用质量无损），并给出块级缓存的负面结果与文字失效边界诊断。
-   见 [`results/T_AXIS_REPORT.md`](results/T_AXIS_REPORT.md)。
+   见 [`results/reports/T_AXIS_REPORT.md`](results/reports/T_AXIS_REPORT.md)。
 
 - 主指标：1024×1024、batch size 1 的**单图去噪延迟** `denoise_ms`（`p50` / `p95` / 同卡加速比）。
 - 参照集：`data/paid_latency.jsonl` 的 30 条 prompt，seed 42，一次跑完 30 条。
@@ -42,15 +42,15 @@
    `W8A16` 把权重从 13.9 GiB 压到 7.5 GiB，延迟反而慢 8%。只有把计算搬到 INT4 张量核的融合方案
    才可能真正加速（`W4A4`），但缺发布方加载器，未能验证。详见报告第九节。
 
-完整报告：速度部分 `results/BASELINE_4090_REPORT.md`，质量部分 `results/QUALITY_REPORT.md`。
-图表：`results/latency_4090.png`；质量表格：`results/quality/tables.md`。
+完整报告：速度部分 `results/reports/BASELINE_4090_REPORT.md`，质量部分 `results/reports/QUALITY_REPORT.md`。
+图表：`results/speed_4090/latency_4090.png`；质量表格：`results/quality_3090/tables.md`。
 
 ## T 轴探索：4 步 Lightning 之上再加速（3090 侧，2026-12-05）
 
 小组分工 W×H / T / INFRA 三条正交线，本仓库当前推进 **T（时间步）轴**：
 在 4 步蒸馏已榨干 90% 时间冗余的前提下，继续抠整步与层级的计算冗余。
 全部为 3090 同卡配对实验（分母 = 同批重测的 lightning，P50 4.32 s），
-代码 `harness/t_axis.py`，完整报告 [`results/T_AXIS_REPORT.md`](results/T_AXIS_REPORT.md)。
+代码 `harness/t_axis.py`，完整报告 [`results/reports/T_AXIS_REPORT.md`](results/reports/T_AXIS_REPORT.md)。
 
 | 配置 | 等效步数 | 加速比 vs lightning | span_accuracy（v2） | GenEval-72 | HPSv2.1 |
 |---|---:|---:|---:|---:|---:|
@@ -60,7 +60,7 @@
 | 块级 Δ-Cache 跳 24 层 | 3.25 | 1.22× | 0.710（负面结果） | — | — |
 | 2 步（崩塌点） | 2.00 | 2.00× | 0.790 | — | — |
 
-![T 轴帕累托前沿](results/taxis30/pareto.png)
+![T 轴帕累托前沿](results/t_axis/step_confirm30/pareto.png)
 
 四条核心结论：
 
@@ -69,7 +69,7 @@
 2. **块级 Δ-Cache 是负面结果**：单层组缓存几乎零代价，但多层同跳误差复合超线性，
    同预算下全面劣于整步减步；TaylorSeer 式外推补偿在 4 步模型上灾难性放大误差。
 3. **文字敏感层与漂移度错位**：block 12–15 是"文字专责段"，漂移幅度贪心识别不了它；
-   4 步模型相邻步块级漂移是 40 步 base 中后期的 4–6 倍（`results/taxis/drift_heatmap.png`）。
+   4 步模型相邻步块级漂移是 40 步 base 中后期的 4–6 倍（`results/t_axis/drift/drift_heatmap.png`）。
 4. **T 轴安全上限约 1.33×**：再往上必须付出可测量的文字代价，主力加速应交给 W×H 与 INFRA。
 5. **文献对照补充（2026-12-06 晚，细读原文后补做）**：AutoTarget 的 Euler v≡x̂₀ 等价获证
    （互 PSNR 48.3 dB、分数逐位一致，BF16 下非逐位相同）；位移复用 dcache 如 Eq.10 预测
@@ -82,9 +82,9 @@
 >
 > **文字 CER 勘误**：发布口径 CER≈0.3 的主因是评分链路（阅读序拼接假错 + 标点风格 +
 > 艺术字 OCR 误读），人工审计后 30 条集真实字形错误率各配置均 ≈0.3–0.4%；
-> 长中文段落的 3 步退化是真实模型边界。见 [`results/TEXT_CER_AUDIT.md`](results/TEXT_CER_AUDIT.md)。
+> 长中文段落的 3 步退化是真实模型边界。见 [`results/reports/TEXT_CER_AUDIT.md`](results/reports/TEXT_CER_AUDIT.md)。
 > 修正口径主表（order-free span 覆盖率 + 标点归一化，314 span 金标准回归全一致）：
-> [`results/TEXT_METRICS_V2.md`](results/TEXT_METRICS_V2.md)，评分器 `harness/score_text_v2.py`。
+> [`results/reports/TEXT_METRICS_V2.md`](results/reports/TEXT_METRICS_V2.md)，评分器 `harness/score_text_v2.py`。
 
 ## 你能复现什么，不能复现什么
 
@@ -108,7 +108,7 @@
 ```bash
 P=.venv/bin/python
 $P tools/compare_runs.py --base runs/my/base --cand runs/my/mymethod \
-   --ref results/records/base --json runs/my/speed.json
+   --ref results/speed_4090/records/base --json runs/my/speed.json
 ```
 
 输出配对加速比、按 prompt 的 bootstrap 95% 区间，并用 `--ref` 核对你的 `base` 相对我们
@@ -122,12 +122,12 @@ $P tools/compare_runs.py --base runs/my/base --cand runs/my/mymethod \
 三套质量集都跑了，**不是冒烟**：文字 120 条、GenEval-72、COCO-128。其中 30 条测速复用的
 prompt 图直接取 4090 的解码结果，其余 90 条文字 + GenEval + COCO 在 3090 上生成
 （同一套内部不混卡），评分统一在 3090 上做。所有数字由 `tools/quality_tables.py`
-从逐图记录重算，OCR 文本、检测框、GenEval 判定都在 `results/quality/`。
-完整叙述见 `results/QUALITY_REPORT.md`。
+从逐图记录重算，OCR 文本、检测框、GenEval 判定都在 `results/quality_3090/`。
+完整叙述见 `results/reports/QUALITY_REPORT.md`。
 
 > **〔口径勘误 2026-12-06〕** 本节 CER 表为 **v1 历史口径**，约八成编辑数为匹配/标点假错
-> （审计见 [`results/TEXT_CER_AUDIT.md`](results/TEXT_CER_AUDIT.md)）。**正式质量结论以 v2 主表
-> [`results/TEXT_METRICS_V2.md`](results/TEXT_METRICS_V2.md) 为准**（span_accuracy，314 条人工
+> （审计见 [`results/reports/TEXT_CER_AUDIT.md`](results/reports/TEXT_CER_AUDIT.md)）。**正式质量结论以 v2 主表
+> [`results/reports/TEXT_METRICS_V2.md`](results/reports/TEXT_METRICS_V2.md) 为准**（span_accuracy，314 条人工
 > 金标准回归全一致）；下文个别排序结论已按 v2 勘误。GenEval / HPS / Clean-FID 不受影响。
 
 ### 文字质量 · 30 条配对测速集（4090 生成，30 图 / 105 个文字块 / 1675 字符）
@@ -197,9 +197,9 @@ GenEval 分项（每桶 12 条）：`lightning` 的优势主要来自 counting�
   只有 30 条文字集（105 个目标块）这一份证据，没有 GenEval/FID 侧的独立验证。
 - **跨卡不能逐位复现**：同一 prompt/seed 在 4090 与 3090 的 base latent cosine 0.993–0.998、
   RGB PSNR 19.6–25.2 dB，结构一致但细节有别。所以质量比较一律同卡内做，表见
-  `results/quality/tables.md` 第 5 节。
-- `results/quality-scaffold/` 保留为**评分链路的 12/6/4 条自检**（用来对量级、查 OCR 环境），
-  正式的 120/72/128 结果在 `results/quality/`。
+  `results/quality_3090/tables.md` 第 5 节。
+- `results/quality_3090/scaffold/` 保留为**评分链路的 12/6/4 条自检**（用来对量级、查 OCR 环境），
+  正式的 120/72/128 结果在 `results/quality_3090/`。
 
 ## 仓库结构
 
@@ -218,31 +218,33 @@ harness/         计时与评分脚本、依赖锁定、权重清单（asset-loc
   t_axis.py          T 轴实验：整步变体 / 块级 Δ-cache / 漂移 profiling
   t_batch*.sh        T 轴八批实验的服务器驱动脚本（6–8 为文献对照补充）
   t_psnr.py          变体间像素 PSNR 核对
-results/         报告、图表、汇总、逐图原始记录
-  BASELINE_4090_REPORT.md   速度报告（十章，含量化定论）
-  QUALITY_REPORT.md         质量报告原件（3090 侧，120/72/128）
-  T_AXIS_REPORT.md          T 轴探索报告（方法、数据、负面结果、边界）
-  records/           每个配置的 samples.jsonl（30 条）与 run.json
-  records-quant/     W8A16 的记录
-  records-smoke/     冒烟试验（3 条/配置）
-  quality/           质量评测的原始记录与自动生成的表格
-    text30/            9 个配置 × 30 图 的 CER/匹配/布局 汇总 + 逐图 OCR 明细
-    text90/            3 个配置 × 90 图（同结构）
-    geneval/           3 个配置 × 72 条的 official scorer 输出 + HPS
-    coco/              3 个配置 × 128 条的 Clean-FID
-    generations/       3090 生成记录（逐图去噪耗时，用于算 GPU-hours）
-    parity/            4090 vs 3090 跨卡一致性（重算值）
-    tables.md          由 tools/quality_tables.py 自动生成，勿手改
-    summary.json       机器可读汇总
-  quality-scaffold/  12/6/4 条的评分链路自检（对量级用，不是结论）
-  taxis/             T 轴 Tier 1 调试集 + 漂移 profiling + 读图核对样张
-  taxis30/           T 轴 30 条确认集（含 pareto.png）
-  taxis2/ taxis3/    阶段敏感度扫描 / 预算策略对照（含 skip-map）
-  taxis4/ taxis5/    σ 网格精调 / 2 步崩塌点 + 90 条长文本验证
-  taxis6/ taxis7/    文献对照补充：dcache / taylor-seer / Δ-DiT 原调度 / ta12 文字感知（含 skip-map 与等价性检查）
-  geneval-t/         T 轴配置的 GenEval-72 + HPS 记录
-  text_v2/           v2 评分主表（26 run，含金标准回归 314/314）
-  text_v2_debug8/    8 题补充实验的 v2 评分（与 30 条集分开存放）
+results/         实验产物，按“一类证据一个目录”分组；导航见 results/README.md
+  reports/                  5 份正式报告（速度 / 质量 / T 轴 / CER 审计 / v2 口径）
+  speed_4090/               4090 配对测速：原始记录 + 汇总 + 延迟图
+    records/                9 配置 × 30 条 samples.jsonl + run.json
+    records-quant/          W8A16 的 3 条记录（preset int8wo）
+    records-smoke/          10 配置 × 3 条冒烟 + status.tsv
+    speed-summary.json gpu-hours.tsv latency_4090.png
+  quality_3090/             3090 质量评测（120 文字 / 72 GenEval / 128 COCO）
+    text30/ text90/ geneval/ coco/   逐图记录与自动汇总（summary.json）
+    generations/            3090 生成记录（逐图去噪耗时）
+    parity/                 4090 vs 3090 跨卡一致性
+    logs/                   解码/评分日志（运行证据）
+    tables.md               由 tools/quality_tables.py 生成，勿手改
+    scaffold/               12/6/4 条评分链路自检（对量级用，不是结论）
+  text_scoring/             文字评分链路：v1 勘误 → v2
+    audit/                  人工审计：314 span 金标准、逐 span 重评分、接触表、读图样张
+    v2/ v2_debug8/          v2 评分器的逐 run 输出（30 条 / 8 题）
+  t_axis/                   T 轴实验
+    step_debug8/            Tier 1 8 题调试集（各变体 run + 逐图 OCR）
+    step_confirm30/         Tier 1 30 条确认（含 pareto.png、psnr.json）
+    stage_scan/             Tier 2 留一阶段敏感度 + skip-map
+    budget/                 Tier 2 预算策略对照（bc24/bc32/bc40）
+    grid/                   Tier 1 σ 网格精调
+    step2_90set/            2 步崩塌点 + 90 条长文本验证
+    lit_debug8/ lit_confirm30/  文献对照（dcache / taylor-seer / Δ-DiT / ta12）
+    drift/                  块级漂移 profiling、CSV 与热力图
+    geneval72/              T 轴配置的 GenEval-72 + HPS
 samples/         解码样图
   quality/text/      9 配置 × 3 个代表性 prompt（按逐图 CER 差异挑的）
   quality/parity-3090/  3090 侧同 prompt 的对照图
@@ -272,7 +274,7 @@ $P run_baselines.py generate --preset base \
 $P run_baselines.py generate --preset <你的预设> \
    --prompts data/paid_latency.jsonl --seeds 42 \
    --warmup 1 --height 1024 --width 1024 --latent-only --output runs/my/mymethod
-$P tools/compare_runs.py --base runs/my/base --cand runs/my/mymethod --ref results/records/base
+$P tools/compare_runs.py --base runs/my/base --cand runs/my/mymethod --ref results/speed_4090/records/base
 ```
 
 详见 `REPRODUCE.md`：环境锁定、3090/4090 分工、评分流程、以及踩过的六个坑。

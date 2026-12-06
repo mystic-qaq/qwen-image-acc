@@ -1,6 +1,6 @@
 """Regenerate the quality tables from the per-image records.
 
-Everything under ``results/quality/`` comes from raw scorer output:
+Everything under ``results/quality_3090/`` comes from raw scorer output:
 ``summary.json`` per preset (produced by ``evaluate_text.py``), ``geneval.jsonl``
 (official GenEval scorer), ``hps.json`` and ``fid.json``. This script re-reads
 those files and emits ``tables.md`` plus a machine-readable ``summary.json``
@@ -16,7 +16,7 @@ import pathlib
 import statistics as st
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-Q = ROOT / "results" / "quality"
+Q = ROOT / "results" / "quality_3090"
 
 TEXT30_ORDER = ["base", "base-25", "base-16", "base-8", "turbo", "lightning",
                 "dbcache", "taylorseer", "fp8"]
@@ -129,11 +129,11 @@ def main():
     A = L.append
     A("# 质量评测表格（由 `tools/quality_tables.py` 从原始记录生成）")
     A("")
-    A("不要手工编辑本文件；改 `results/quality/**` 下的记录后重跑脚本。")
+    A("不要手工编辑本文件；改 `results/quality_3090/**` 下的记录后重跑脚本。")
     A("")
     A("> **〔口径勘误 2026-12-06〕** 本表 CER 为 v1 历史口径（阅读序拼接 + 保留标点），")
-    A("> 审计证明约八成编辑数为匹配/标点假错（见 `../TEXT_CER_AUDIT.md`）。**质量结论请以 v2 为准**：")
-    A("> `../TEXT_METRICS_V2.md`（span_accuracy 主表，314 条人工金标准回归全一致）。")
+    A("> 审计证明约八成编辑数为匹配/标点假错（见 `../reports/TEXT_CER_AUDIT.md`）。**质量结论请以 v2 为准**：")
+    A("> `../reports/TEXT_METRICS_V2.md`（span_accuracy 主表，314 条人工金标准回归全一致）。")
     A("> 本表保留用于复现历史数字与逐图核对，不再作为结论依据。GenEval/HPS/FID 不受影响。")
     A("")
 

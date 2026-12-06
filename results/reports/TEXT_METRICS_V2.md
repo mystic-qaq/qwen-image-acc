@@ -1,6 +1,6 @@
 # 文字质量修正口径（v2）主表
 
-日期：2026-12-06 · 评分器：`harness/score_text_v2.py` · 逐 span 记录：`results/text_v2/`
+日期：2026-12-06 · 评分器：`harness/score_text_v2.py` · 逐 span 记录：`results/text_scoring/v2/`
 背景与假错分解见 `TEXT_CER_AUDIT.md`；本文件是**修正后的质量结论依据**。
 
 ## 0. 口径
@@ -10,7 +10,7 @@
   对应 LongText-Bench 官方 order-free Text Accuracy 的 OCR 近似实现。
 - **cer_punct（副指标）**：同匹配下的去标点编辑距离 / 去标点字符数，仅作诊断。
 - 标点字形风格差异（' vs "）不计错；v1 的"阅读序连续拼接 + 保留标点"口径作废（见勘误）。
-- **金标准回归**：314 个人工判定 span（`results/taxis/audit_gold.jsonl`）上
+- **金标准回归**：314 个人工判定 span（`results/text_scoring/audit_gold.jsonl`）上
   v2 与 `recoverable_from_ocr` 标签 **314/314 一致**。
 - 残差偏差：艺术字/手写体/小字的 OCR 误读仍会使 v2 低估（30 条集约 4 span/配置）；
   人工审计字形口径见 §3。VLM-OCR 复核列为后续工作。
@@ -72,8 +72,8 @@ base / ref / s3-b 的真实字形错误各 3 span（zh_192 笔画、zh_139 滑�
 ## 4. 复现
 
 ```bash
-python harness/score_text_v2.py --runs results/quality/text30/base ... \
-    --out results/text_v2 --gold results/taxis/audit_gold.jsonl
+python harness/score_text_v2.py --runs results/quality_3090/text30/base ... \
+    --out results/text_scoring/v2 --gold results/text_scoring/audit_gold.jsonl
 # 回归要求：gold regression agree=314 disagree=0
 ```
 

@@ -1,9 +1,9 @@
 """Pareto frontier: speedup vs v2 span error rate on the 30-prompt paired set (3090).
 
 v2 scoring (order-free span coverage, punct-normalized; see TEXT_METRICS_V2.md).
-Reads results/taxis30 timings + results/text_v2 summaries; s2-uniform speedup is
+Reads results/t_axis/step_confirm30 timings + results/text_scoring/v2 summaries; s2-uniform speedup is
 the step ratio (its run timing was contended by a shared-GPU job).
-Writes results/taxis30/pareto.png.
+Writes results/t_axis/step_confirm30/pareto.png.
 """
 
 import json
@@ -16,11 +16,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent / "results"
-V2 = ROOT / "text_v2"
+V2 = ROOT / "text_scoring" / "v2"
 
 
 def load(name):
-    timing = [json.loads(l) for l in (ROOT / "taxis30" / name / "samples.jsonl").open(encoding="utf-8")]
+    timing = [json.loads(l) for l in (ROOT / "t_axis" / "step_confirm30" / name / "samples.jsonl").open(encoding="utf-8")]
     summary = json.loads((V2 / f"{name}-rgb" / "text_metrics" / "summary.json").read_text(encoding="utf-8"))
     return statistics.median(r["denoise_ms"] for r in timing), 1.0 - summary["span_accuracy"]
 
@@ -37,7 +37,7 @@ def main():
         for v in ("ref", "s3-b")
     }
     tim = {
-        v: {r["id"]: r["denoise_ms"] for r in map(json.loads, (ROOT / "taxis30" / v / "samples.jsonl").open(encoding="utf-8"))}
+        v: {r["id"]: r["denoise_ms"] for r in map(json.loads, (ROOT / "t_axis" / "step_confirm30" / v / "samples.jsonl").open(encoding="utf-8"))}
         for v in ("ref", "s3-b")
     }
     prompts = {r["id"]: r for r in map(json.loads, (ROOT.parent / "data" / "paid_latency.jsonl").open(encoding="utf-8"))}
@@ -51,7 +51,7 @@ def main():
         ms_list.append(tim[v][i])
     points.append(("route T=200", ref_ms / statistics.mean(ms_list), 1.0 - correct / total))
 
-    s2 = ROOT / "taxis5" / "s2-uniform"
+    s2 = ROOT / "t_axis" / "step2_90set" / "s2-uniform"
     if (s2 / "samples.jsonl").is_file():
         summary = json.loads((V2 / "s2-uniform-rgb" / "text_metrics" / "summary.json").read_text(encoding="utf-8"))
         points.append(("s2-uniform (2-step)*", 2.0, 1.0 - summary["span_accuracy"]))
@@ -82,7 +82,7 @@ def main():
     ax.grid(alpha=0.3)
     ax.margins(x=0.18)
     fig.tight_layout()
-    fig.savefig(ROOT / "taxis30" / "pareto.png", dpi=150)
+    fig.savefig(ROOT / "t_axis" / "step_confirm30" / "pareto.png", dpi=150)
     for name, speedup, err in points:
         print(f"{name:24s} {speedup:.2f}x  span_err {err:.3f}")
     print("wrote pareto.png")

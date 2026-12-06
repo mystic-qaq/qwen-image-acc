@@ -1,10 +1,10 @@
 # 质量评测表格（由 `tools/quality_tables.py` 从原始记录生成）
 
-不要手工编辑本文件；改 `results/quality/**` 下的记录后重跑脚本。
+不要手工编辑本文件；改 `results/quality_3090/**` 下的记录后重跑脚本。
 
 > **〔口径勘误 2026-12-06〕** 本表 CER 为 v1 历史口径（阅读序拼接 + 保留标点），
-> 审计证明约八成编辑数为匹配/标点假错（见 `../TEXT_CER_AUDIT.md`）。**质量结论请以 v2 为准**：
-> `../TEXT_METRICS_V2.md`（span_accuracy 主表，314 条人工金标准回归全一致）。
+> 审计证明约八成编辑数为匹配/标点假错（见 `../reports/TEXT_CER_AUDIT.md`）。**质量结论请以 v2 为准**：
+> `../reports/TEXT_METRICS_V2.md`（span_accuracy 主表，314 条人工金标准回归全一致）。
 > 本表保留用于复现历史数字与逐图核对，不再作为结论依据。GenEval/HPS/FID 不受影响。
 
 ## 1. 文字质量 · 30 条配对测速集（4090 生成，seed 42）

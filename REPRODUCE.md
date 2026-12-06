@@ -107,28 +107,28 @@ $P score_general.py fid --prompts data/paid_coco128.jsonl --run runs/coco/base-r
 
 VAE 用 FP32 独立进程解码；`denoise_ms` 里不含解码，解码单独记在 `isolated_vae_ms`。
 
-跑完想确认评分环境是否正常，可以和 `results/quality-scaffold/` 里的 12/6/4 条验证结果对量级：
+跑完想确认评分环境是否正常，可以和 `results/quality_3090/scaffold/` 里的 12/6/4 条验证结果对量级：
 base 的文字 CER 应在 1% 量级、`exact_span_rate` 约 93%、布局通过率 100%；
 6 张图上的 HPSv2.1 约 0.22。对不上先查 OCR 语言设置与检测阈值，不要直接怀疑模型。
 
 > 注意：脚手架那 12 条是**短文本海报**，CER 天然低；正式 120 条文字集以长文本为主，
-> base 的 CER 是 0.35 量级（见 `results/quality/tables.md`）。不要拿 0.7% 去对 35% 而以为跑错了。
+> base 的 CER 是 0.35 量级（见 `results/quality_3090/tables.md`）。不要拿 0.7% 去对 35% 而以为跑错了。
 >
-> **〔2026-12-06 起〕** 上述 CER 为 v1 历史口径（含匹配/标点假错，见 `results/TEXT_CER_AUDIT.md`）。
+> **〔2026-12-06 起〕** 上述 CER 为 v1 历史口径（含匹配/标点假错，见 `results/reports/TEXT_CER_AUDIT.md`）。
 > 正式质量结论请用 v2 评分器：
 >
 > ```bash
 > $P harness/score_text_v2.py --runs runs/lat/base-rgb/text_metrics ... \
->    --out results/text_v2 --gold results/taxis/audit_gold.jsonl
+>    --out results/text_scoring/v2 --gold results/text_scoring/audit_gold.jsonl
 > ```
 >
 > 主指标 span_accuracy（order-free、去标点），副指标 cer_punct；
-> 金标准回归必须 agree=314 disagree=0。主表见 `results/TEXT_METRICS_V2.md`。
+> 金标准回归必须 agree=314 disagree=0。主表见 `results/reports/TEXT_METRICS_V2.md`。
 
 ### 4.1 完整质量评测（我们实际跑的那一套）
 
 仓库里提交的是 120 条文字 / GenEval-72 / COCO-128 的结果，复现顺序与批跑脚本见
-`results/quality/README.md`；实际调度用的 shell 在 `harness/quality/`：
+`results/quality_3090/README.md`；实际调度用的 shell 在 `harness/quality/`：
 
 ```bash
 bash harness/quality/decode-all.sh     # 9 个配置的 30 条集：latent → RGB
@@ -148,23 +148,23 @@ bash harness/t_batch8.sh   # ta12 30 条确认
 python tools/t_equiv_check.py --a runs/taxis30/vcache --b runs/taxis30/x0cache --out equiv.json
 ```
 
-脚本根目录同为 `/home/xy/image_acc`（平铺布局）。结果与结论见 `results/T_AXIS_REPORT.md` §10；
-8 题与 30 条集的 v2 输出**分开存放**（`results/text_v2_debug8/` 与 `results/text_v2/`），
+脚本根目录同为 `/home/xy/image_acc`（平铺布局）。结果与结论见 `results/reports/T_AXIS_REPORT.md` §10；
+8 题与 30 条集的 v2 输出**分开存放**（`results/text_scoring/v2_debug8/` 与 `results/text_scoring/v2/`），
 评分器按 run 目录名命名输出，混放会同名覆盖。
 
 ## 5. 重新生成本报告
 
 ```bash
-python tools/make_report.py      # 读 results/records/**/samples.jsonl，重算所有数字，写 results/BASELINE_4090_REPORT.md
+python tools/make_report.py      # 读 results/speed_4090/records/**/samples.jsonl，重算所有数字，写 results/reports/BASELINE_4090_REPORT.md
 python tools/make_chart.py       # 延迟柱状图 + 延迟-步数线性图（需要 pip install matplotlib，推理环境里没有）
-python tools/quality_tables.py   # 读 results/quality/**，重算质量表格，写 results/quality/tables.md + summary.json
+python tools/quality_tables.py   # 读 results/quality_3090/**，重算质量表格，写 results/quality_3090/tables.md + summary.json
 ```
 
 报告里没有一个手填的数字：p50/p95、加速比、bootstrap 区间、显存、GPU-hours、
 质量指标（CER / 匹配率 / GenEval / HPS / FID）全部从原始记录计算。
-**已验证**：用本仓库提交的 `results/records/` 重跑 `make_report.py`，输出与
-`results/BASELINE_4090_REPORT.md` 逐字节一致；`quality_tables.py` 重算的表格与
-`results/QUALITY_REPORT.md` 的数值逐项一致。串过这两条链路，说明记录是完整自洽的。
+**已验证**：用本仓库提交的 `results/speed_4090/records/` 重跑 `make_report.py`，输出与
+`results/reports/BASELINE_4090_REPORT.md` 逐字节一致；`quality_tables.py` 重算的表格与
+`results/reports/QUALITY_REPORT.md` 的数值逐项一致。串过这两条链路，说明记录是完整自洽的。
 
 ## 踩过的坑（复现时容易再遇到）
 

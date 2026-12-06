@@ -18,7 +18,7 @@ from matplotlib import font_manager
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results"
-LAT = "records"
+LAT = "speed_4090/records"
 ORDER = ["base", "base-25", "base-16", "base-8", "turbo", "lightning", "dbcache", "taylorseer", "fp8"]
 STEPS = {"base": 40, "base-25": 25, "base-16": 16, "base-8": 8, "turbo": 8,
          "lightning": 4, "dbcache": 40, "taylorseer": 40, "fp8": 40}
@@ -86,6 +86,6 @@ ax2.grid(alpha=0.3)
 ax2.legend(fontsize=9)
 
 fig.tight_layout()
-target = OUT / "latency_4090.png"
+target = OUT / "speed_4090" / "latency_4090.png"
 fig.savefig(target, dpi=170)
 print("wrote", target)

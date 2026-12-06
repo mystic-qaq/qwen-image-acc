@@ -8,9 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results"
-LAT = "records"
-QUANT = "records-quant"
-SMOKE = "records-smoke"
+LAT = "speed_4090/records"
+QUANT = "speed_4090/records-quant"
+SMOKE = "speed_4090/records-smoke"
 
 STEPS = {"base": 40, "base-25": 25, "base-16": 16, "base-8": 8, "turbo": 8,
          "lightning": 4, "dbcache": 40, "taylorseer": 40, "int8": 40, "fp8": 40}
@@ -483,8 +483,8 @@ def main():
         A("")
 
     text = "\n".join(L)
-    (OUT / "BASELINE_4090_REPORT.md").write_bytes(text.encode("utf-8"))
-    print(f"wrote results/BASELINE_4090_REPORT.md  ({len(text)} chars, latency presets: {list(latency)})")
+    (OUT / "reports" / "BASELINE_4090_REPORT.md").write_bytes(text.encode("utf-8"))
+    print(f"wrote results/reports/BASELINE_4090_REPORT.md  ({len(text)} chars, latency presets: {list(latency)})")
 
 
 if __name__ == "__main__":

@@ -19,4 +19,4 @@
 | `setup_geneval.sh` | 建 GenEval 官方 scorer 的独立环境（torch 2.0.1+cu118 + mmcv/mmdet） |
 | `setup_coco.py` | 校验并解包 COCO val2017（用于 Clean-FID 参考集） |
 
-复现步骤见 `results/quality/README.md`；结论见 `results/QUALITY_REPORT.md`。
+复现步骤见 `results/quality_3090/README.md`；结论见 `results/reports/QUALITY_REPORT.md`。

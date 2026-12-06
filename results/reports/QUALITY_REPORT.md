@@ -3,9 +3,9 @@
 日期：2026-12-02 · 状态：定稿 v1.0（预算子集口径；全量协议补测项见 §8）
 
 > **来源与可核验性。** 本文件是 3090 侧质量评测报告原件，保持发布时的原文。
-> 文中所有表格数字都能从本仓库 `results/quality/` 的逐图记录重算：
-> `python tools/quality_tables.py` 生成 `results/quality/tables.md`，与本文件逐项一致
-> （速度表见 `results/BASELINE_4090_REPORT.md`，质量记录的口径说明见 `results/quality/README.md`）。
+> 文中所有表格数字都能从本仓库 `results/quality_3090/` 的逐图记录重算：
+> `python tools/quality_tables.py` 生成 `results/quality_3090/tables.md`，与本文件逐项一致
+> （速度表见 `results/reports/BASELINE_4090_REPORT.md`，质量记录的口径说明见 `results/quality_3090/README.md`）。
 >
 > **〔2026-12-06 勘误注记〕** 本报告的 CER 采用 v1 评分口径（阅读序连续拼接 + 保留标点）。
 > 审计（`TEXT_CER_AUDIT.md`）证明该口径约八成编辑数为匹配/标点假错，另含艺术字 OCR 误读；

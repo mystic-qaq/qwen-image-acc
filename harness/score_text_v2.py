@@ -1,6 +1,6 @@
 """Text scoring v2: order-free span coverage + punctuation-normalized CER.
 
-Fixes the two dominant artifacts identified in results/TEXT_CER_AUDIT.md:
+Fixes the two dominant artifacts identified in results/reports/TEXT_CER_AUDIT.md:
   * v1 required OCR boxes to join consecutively in global reading order, so
     interleaved bubbles / split label+number panels were scored as full errors;
   * v1 kept punctuation, so quote-glyph style differences counted as errors.
@@ -12,7 +12,7 @@ v2 metrics per target span:
 
 Reads v1 per_image.jsonl (which stores the raw OCR boxes); never re-runs OCR.
 The frozen evaluate_text.py is untouched. Gold regression labels from the
-human audit (results/taxis/audit_gold.jsonl) are checked with --gold.
+human audit (results/text_scoring/audit_gold.jsonl) are checked with --gold.
 """
 
 import argparse

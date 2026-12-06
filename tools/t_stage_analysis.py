@@ -1,6 +1,6 @@
 """Tier 2 leave-stage-cached sensitivity: CER and PSNR cost per (step, stage).
 
-Reads results/taxis2/s<step>-g<stage>-rgb/text_metrics/summary.json and an
+Reads results/t_axis/stage_scan/s<step>-g<stage>-rgb/text_metrics/summary.json and an
 optional psnr.json (computed server-side against the debug8 ref images).
 """
 
@@ -11,8 +11,8 @@ from pathlib import Path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "taxis2")
-    parser.add_argument("--ref", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "taxis" / "ref-rgb")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "t_axis" / "stage_scan")
+    parser.add_argument("--ref", type=Path, default=Path(__file__).resolve().parent.parent / "results" / "t_axis" / "step_debug8" / "ref-rgb")
     args = parser.parse_args()
 
     ref_summary = json.loads((args.ref / "text_metrics" / "summary.json").read_text(encoding="utf-8"))

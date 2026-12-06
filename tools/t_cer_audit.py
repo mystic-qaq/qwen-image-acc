@@ -9,7 +9,7 @@ under three regimes, without touching the frozen evaluate_text.py:
             subset), so interleaved / spatially split lines can be assembled
   punct   : rematch + punctuation-insensitive comparison (Unicode P* stripped)
 
-Usage: python tools/t_cer_audit.py --run results/quality/text30/base [...]
+Usage: python tools/t_cer_audit.py --run results/quality_3090/text30/base [...]
 """
 
 import argparse

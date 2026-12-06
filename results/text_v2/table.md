@@ -22,5 +22,9 @@
 | ref-90-rgb/text_metrics | 382 | 0.788 | 0.066 |
 | s3-b-90-rgb/text_metrics | 382 | 0.770 | 0.080 |
 | s2-uniform-rgb/text_metrics | 105 | 0.790 | 0.077 |
+| dcache-rgb/text_metrics | 105 | 0.914 | 0.019 |
+| taylor-seer-rgb/text_metrics | 105 | 0.924 | 0.021 |
+| dd-stage-rgb/text_metrics | 105 | 0.905 | 0.013 |
+| ta12-30-rgb/text_metrics | 105 | 0.924 | 0.013 |
 
 gold regression: agree=314 disagree=0

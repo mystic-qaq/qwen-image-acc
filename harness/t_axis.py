@@ -15,7 +15,11 @@ Variants (gen):
   s3-b         3 steps, nominal sigmas [1, .65, .30]
   vcache       4 steps, skip DiT at step idx 2, reuse v from idx 1
   x0cache      4 steps, skip idx 2, velocity toward cached x0_hat from idx 1
+  dcache       4 steps, skip idx 2, reuse the stored Euler displacement u=h*v
+               without rescaling (AutoTarget arXiv:2610.03577 Eq.10 candidate)
   taylor-aNN   4 steps, idx 2 output = v1 + NN/100 * (v1 - v0)
+  taylor-seer  4 steps, idx 2 output = v1 + (v1-v0)*(s2-s1)/(s1-s0), i.e.
+               interval-scaled first-order forecast (TaylorSeer Eq.10, m=1)
   blockcache   4 steps, skip (step, block) pairs given by --skip-map JSON
                {"2": [0,1,...], "3": [...]}; optional --gamma first-order
                extrapolation on the cached delta.
@@ -43,7 +47,7 @@ SIGMA_GRIDS = {
     "s3-e": [1.0, 0.55, 0.20],
     "s2-uniform": [1.0, 0.5],
 }
-STEP_VARIANTS = ("vcache", "x0cache")
+STEP_VARIANTS = ("vcache", "x0cache", "dcache")
 
 
 def wrap_step_variant(pipe, variant, alpha, skip_step=2):
@@ -65,6 +69,12 @@ def wrap_step_variant(pipe, variant, alpha, skip_step=2):
                 return (state["v_last"],)
             if variant == "x0cache":
                 return ((hidden_states - state["x0"]) / sigma,)
+            s = [float(x) for x in pipe.scheduler.sigmas]
+            if variant == "dcache":
+                return (state["u_last"] / (s[idx + 1] - s[idx]),)
+            if variant == "taylor-seer":
+                ratio = (s[idx] - s[idx - 1]) / (s[idx - 1] - s[idx - 2])
+                return (state["v1"] + ratio * (state["v1"] - state["v0"]),)
             return (state["v1"] + alpha * (state["v1"] - state["v0"]),)
         output = original(**kwargs)
         velocity = output[0][:, -hidden_states.shape[1]:]
@@ -74,6 +84,9 @@ def wrap_step_variant(pipe, variant, alpha, skip_step=2):
         elif idx == 1:
             state["v1"] = velocity
         state["x0"] = hidden_states - sigma * velocity
+        if variant == "dcache":
+            s = [float(x) for x in pipe.scheduler.sigmas]
+            state["u_last"] = (s[idx + 1] - s[idx]) * velocity
         return output
 
     transformer.forward = forward
@@ -144,11 +157,15 @@ def build_variant(args, device):
         run_kwargs["sigmas"] = SIGMA_GRIDS[variant]
         extra["nominal_sigmas"] = SIGMA_GRIDS[variant]
     elif variant in STEP_VARIANTS or variant.startswith("taylor-"):
-        alpha = float(variant.split("-a")[1]) / 100 if variant.startswith("taylor-") else 0.0
-        if variant.startswith("taylor-") and args.skip_step != 2:
+        if variant == "taylor-seer":
+            alpha, kind = 0.0, "taylor-seer"
+        elif variant.startswith("taylor-"):
+            alpha, kind = float(variant.split("-a")[1]) / 100, "taylor"
+        else:
+            alpha, kind = 0.0, variant
+        if kind in ("taylor", "taylor-seer") and args.skip_step != 2:
             raise ValueError("taylor variants require --skip-step 2")
-        wrap_step_variant(pipe, "taylor" if variant.startswith("taylor-") else variant, alpha,
-                          skip_step=args.skip_step)
+        wrap_step_variant(pipe, kind, alpha, skip_step=args.skip_step)
         extra["taylor_alpha"] = alpha
         extra["skip_step"] = args.skip_step
         if args.skip_map != "{}":

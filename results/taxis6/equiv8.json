@@ -1,0 +1,58 @@
+{
+ "a": "runs/taxis/vcache",
+ "b": "runs/taxis/x0cache",
+ "n": 8,
+ "bit_identical": 0,
+ "max_abs_overall": 0.515625,
+ "max_rel_l2": 0.014812333509325981,
+ "per_sample": [
+  {
+   "sample": "layout_test_000_42",
+   "bit_identical": false,
+   "max_abs": 0.12109375,
+   "rel_l2": 0.005712682846933603
+  },
+  {
+   "sample": "layout_test_021_42",
+   "bit_identical": false,
+   "max_abs": 0.40625,
+   "rel_l2": 0.005958494730293751
+  },
+  {
+   "sample": "layout_test_035_42",
+   "bit_identical": false,
+   "max_abs": 0.09765625,
+   "rel_l2": 0.005633441265672445
+  },
+  {
+   "sample": "longtext_en_185_42",
+   "bit_identical": false,
+   "max_abs": 0.24609375,
+   "rel_l2": 0.009027247317135334
+  },
+  {
+   "sample": "longtext_en_192_42",
+   "bit_identical": false,
+   "max_abs": 0.515625,
+   "rel_l2": 0.012919207103550434
+  },
+  {
+   "sample": "longtext_en_79_42",
+   "bit_identical": false,
+   "max_abs": 0.173828125,
+   "rel_l2": 0.00652652932330966
+  },
+  {
+   "sample": "longtext_zh_139_42",
+   "bit_identical": false,
+   "max_abs": 0.4921875,
+   "rel_l2": 0.014812333509325981
+  },
+  {
+   "sample": "longtext_zh_185_42",
+   "bit_identical": false,
+   "max_abs": 0.421875,
+   "rel_l2": 0.01177244819700718
+  }
+ ]
+}

@@ -1,0 +1,190 @@
+{
+ "a": "runs/taxis30/vcache",
+ "b": "runs/taxis30/x0cache",
+ "n": 30,
+ "bit_identical": 0,
+ "max_abs_overall": 0.515625,
+ "max_rel_l2": 0.016474757343530655,
+ "per_sample": [
+  {
+   "sample": "layout_test_000_42",
+   "bit_identical": false,
+   "max_abs": 0.12109375,
+   "rel_l2": 0.005712682846933603
+  },
+  {
+   "sample": "layout_test_001_42",
+   "bit_identical": false,
+   "max_abs": 0.134765625,
+   "rel_l2": 0.005916583817452192
+  },
+  {
+   "sample": "layout_test_006_42",
+   "bit_identical": false,
+   "max_abs": 0.296875,
+   "rel_l2": 0.00683593051508069
+  },
+  {
+   "sample": "layout_test_007_42",
+   "bit_identical": false,
+   "max_abs": 0.265625,
+   "rel_l2": 0.007429382763803005
+  },
+  {
+   "sample": "layout_test_008_42",
+   "bit_identical": false,
+   "max_abs": 0.3984375,
+   "rel_l2": 0.007230734918266535
+  },
+  {
+   "sample": "layout_test_009_42",
+   "bit_identical": false,
+   "max_abs": 0.10546875,
+   "rel_l2": 0.0064120846800506115
+  },
+  {
+   "sample": "layout_test_018_42",
+   "bit_identical": false,
+   "max_abs": 0.28125,
+   "rel_l2": 0.006946764420717955
+  },
+  {
+   "sample": "layout_test_019_42",
+   "bit_identical": false,
+   "max_abs": 0.125,
+   "rel_l2": 0.006160857155919075
+  },
+  {
+   "sample": "layout_test_020_42",
+   "bit_identical": false,
+   "max_abs": 0.46875,
+   "rel_l2": 0.0065931640565395355
+  },
+  {
+   "sample": "layout_test_021_42",
+   "bit_identical": false,
+   "max_abs": 0.40625,
+   "rel_l2": 0.005958494730293751
+  },
+  {
+   "sample": "layout_test_022_42",
+   "bit_identical": false,
+   "max_abs": 0.431640625,
+   "rel_l2": 0.006398213095963001
+  },
+  {
+   "sample": "layout_test_023_42",
+   "bit_identical": false,
+   "max_abs": 0.4609375,
+   "rel_l2": 0.006924289744347334
+  },
+  {
+   "sample": "layout_test_024_42",
+   "bit_identical": false,
+   "max_abs": 0.1640625,
+   "rel_l2": 0.006694423500448465
+  },
+  {
+   "sample": "layout_test_025_42",
+   "bit_identical": false,
+   "max_abs": 0.3828125,
+   "rel_l2": 0.008007364347577095
+  },
+  {
+   "sample": "layout_test_028_42",
+   "bit_identical": false,
+   "max_abs": 0.3740234375,
+   "rel_l2": 0.00755268195644021
+  },
+  {
+   "sample": "layout_test_029_42",
+   "bit_identical": false,
+   "max_abs": 0.26953125,
+   "rel_l2": 0.00943997036665678
+  },
+  {
+   "sample": "layout_test_034_42",
+   "bit_identical": false,
+   "max_abs": 0.15625,
+   "rel_l2": 0.006484443787485361
+  },
+  {
+   "sample": "layout_test_035_42",
+   "bit_identical": false,
+   "max_abs": 0.09765625,
+   "rel_l2": 0.005633441265672445
+  },
+  {
+   "sample": "longtext_en_125_42",
+   "bit_identical": false,
+   "max_abs": 0.28515625,
+   "rel_l2": 0.009916906245052814
+  },
+  {
+   "sample": "longtext_en_139_42",
+   "bit_identical": false,
+   "max_abs": 0.484375,
+   "rel_l2": 0.016474757343530655
+  },
+  {
+   "sample": "longtext_en_185_42",
+   "bit_identical": false,
+   "max_abs": 0.24609375,
+   "rel_l2": 0.009027247317135334
+  },
+  {
+   "sample": "longtext_en_190_42",
+   "bit_identical": false,
+   "max_abs": 0.470703125,
+   "rel_l2": 0.009661441668868065
+  },
+  {
+   "sample": "longtext_en_192_42",
+   "bit_identical": false,
+   "max_abs": 0.515625,
+   "rel_l2": 0.012919207103550434
+  },
+  {
+   "sample": "longtext_en_79_42",
+   "bit_identical": false,
+   "max_abs": 0.173828125,
+   "rel_l2": 0.00652652932330966
+  },
+  {
+   "sample": "longtext_zh_125_42",
+   "bit_identical": false,
+   "max_abs": 0.28759765625,
+   "rel_l2": 0.008946344256401062
+  },
+  {
+   "sample": "longtext_zh_139_42",
+   "bit_identical": false,
+   "max_abs": 0.4921875,
+   "rel_l2": 0.014812333509325981
+  },
+  {
+   "sample": "longtext_zh_185_42",
+   "bit_identical": false,
+   "max_abs": 0.421875,
+   "rel_l2": 0.01177244819700718
+  },
+  {
+   "sample": "longtext_zh_190_42",
+   "bit_identical": false,
+   "max_abs": 0.36328125,
+   "rel_l2": 0.011693278327584267
+  },
+  {
+   "sample": "longtext_zh_192_42",
+   "bit_identical": false,
+   "max_abs": 0.2421875,
+   "rel_l2": 0.012228993698954582
+  },
+  {
+   "sample": "longtext_zh_79_42",
+   "bit_identical": false,
+   "max_abs": 0.21875,
+   "rel_l2": 0.006873304024338722
+  }
+ ]
+}

@@ -69,6 +69,11 @@
 3. **文字敏感层与漂移度错位**：block 12–15 是"文字专责段"，漂移幅度贪心识别不了它；
    4 步模型相邻步块级漂移是 40 步 base 中后期的 4–6 倍（`results/taxis/drift_heatmap.png`）。
 4. **T 轴安全上限约 1.33×**：再往上必须付出可测量的文字代价，主力加速应交给 W×H 与 INFRA。
+5. **文献对照补充（2026-12-06 晚，细读原文后补做）**：AutoTarget 的 Euler v≡x̂₀ 等价获证
+   （互 PSNR 48.3 dB、分数逐位一致，BF16 下非逐位相同）；位移复用 dcache 如 Eq.10 预测
+   劣于 vcache（0.914 vs 0.933）；TaylorSeer 忠实区间缩放版仍救不回 4 步漂移（0.924）；
+   Δ-DiT 原调度同预算下优于散点跳层但 1.10× 仍 −4 span，正结果不迁移到文字口径；
+   文字感知块缓存 ta12（idea.md 主打）0.924@1.10×，仍被 s3-b 支配。详见报告 §10。
 
 > 口径提醒：T 轴数字均为 3090 探索口径；4090 正式加速比需租卡同机配对重测
 > （按每步成本恒定折算，s3-b 预期 ≈1.58 s/张）。共享 GPU 污染过的计时已按步数比折算并标注。
@@ -196,7 +201,7 @@ embeddings/      30 条配对集的预编码条件（base/ 与 turbo/，文件�
 harness/         计时与评分脚本、依赖锁定、权重清单（asset-lock.json）
   quality/           质量评测的实际运行脚本（OCR / GenEval / COCO / 解码调度）
   t_axis.py          T 轴实验：整步变体 / 块级 Δ-cache / 漂移 profiling
-  t_batch*.sh        T 轴五批实验的服务器驱动脚本
+  t_batch*.sh        T 轴八批实验的服务器驱动脚本（6–8 为文献对照补充）
   t_psnr.py          变体间像素 PSNR 核对
 results/         报告、图表、汇总、逐图原始记录
   BASELINE_4090_REPORT.md   速度报告（十章，含量化定论）
@@ -219,7 +224,10 @@ results/         报告、图表、汇总、逐图原始记录
   taxis30/           T 轴 30 条确认集（含 pareto.png）
   taxis2/ taxis3/    阶段敏感度扫描 / 预算策略对照（含 skip-map）
   taxis4/ taxis5/    σ 网格精调 / 2 步崩塌点 + 90 条长文本验证
+  taxis6/ taxis7/    文献对照补充：dcache / taylor-seer / Δ-DiT 原调度 / ta12 文字感知（含 skip-map 与等价性检查）
   geneval-t/         T 轴配置的 GenEval-72 + HPS 记录
+  text_v2/           v2 评分主表（26 run，含金标准回归 314/314）
+  text_v2_debug8/    8 题补充实验的 v2 评分（与 30 条集分开存放）
 samples/         解码样图
   quality/text/      9 配置 × 3 个代表性 prompt（按逐图 CER 差异挑的）
   quality/parity-3090/  3090 侧同 prompt 的对照图
@@ -227,6 +235,7 @@ tools/           报告/图表/质量表格生成，以及 compare_runs.py 配�
   t_axis_tables.py   T 轴速度-质量表（配对 bootstrap）
   t_drift_analysis.py / t_drift_heatmap.py   漂移统计与热力图
   t_stage_analysis.py / t_pareto.py          阶段敏感度表 / 帕累托图
+  t_equiv_check.py   两 run latent 逐位/数值等价检查（AutoTarget Prop 1 验证）
 ```
 
 ## 我要测自己的方法，怎么接？

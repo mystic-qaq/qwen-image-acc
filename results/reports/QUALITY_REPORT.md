@@ -137,7 +137,7 @@ Clean-FID 注意：128 张子集的 FID 有系统性小样本上偏，且 COCO �
 
 **速度收益小的原因分析**（按证据强度排序）：
 
-1. **动态量化的在线开销**：每次前向都要对激活做 BF16→FP8 的 cast 并逐行计算 amax/scale，引入额外 kernel 与显存读写。DiT 每步 60 个 block、每 block 多个 Linear，开销按步数×层数累积。3090 上 INT8 动态量化比 BF16 更慢是同一机理的旁证。
+1. **动态量化的在线开销**：每次前向都要对激活做 BF16→FP8 的 cast 并逐行计算 amax/scale，引入额外 kernel 与显存读写。DiT 每步 32 个 block、每 block 多个 Linear，开销按步数×层数累积。3090 上 INT8 动态量化比 BF16 更慢是同一机理的旁证。
 2. **Amdahl 限制**：注意力本体（SDPA）仍是 BF16；1024² 下图像 token 约 4096，注意力占比可观。`txt_mlp`、modulation、norm 等未量化部分同样留足下限。即使所有被量化 GEMM 提速 2×，端到端收益也被未量化部分稀释。
 3. **Ada 上 rowwise-scaled `_scaled_mm` 的实际效率**：4090 的 FP8 张量核理论吞吐约为 BF16 的 2×，但带行级 scale 的 GEMM 内核在 sm89 上难以达到理论峰值（cuBLAS/CUTLASS 路径限制），batch=1 的 GEMM 形状进一步降低利用率。
 4. 本次未录 FP8 的 profiler trace（试跑被提前终止），以上 2、3 为基于实现与架构的推断，**下次租卡应补 trace 量化各部分占比**。

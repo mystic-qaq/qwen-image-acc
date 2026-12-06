@@ -246,7 +246,7 @@ def main():
     if latency:
         allpk = [(p, st.median([x["peak_pipeline_reserved_mib"] for x in v])) for p, v in latency.items()]
         allpk.sort(key=lambda kv: -kv[1])
-        A("| 配置 | 峰值预留 GiB | 峰值已分配 GiB | 24 GB 余量 |")
+        A("| 配置 | 峰值预留（中位）GiB | 峰值已分配（中位）GiB | 24 GB 余量（按中位） |")
         A("|---|---:|---:|---:|")
         for p, pk in allpk:
             al = st.median([x["peak_pipeline_allocated_mib"] for x in latency[p]])
@@ -257,7 +257,8 @@ def main():
         A("**2048² 高分辨率抽测。** base-8 在 2048×2048 下单张去噪 21.87 s、峰值预留 16,522 MiB（16.1 GiB），"
           "相对 1024² 的 4.14 s 放大 5.28×（图像 token 变 4 倍，注意力项随长度超线性）。"
           "显存只增加约 2.0 GiB，24 GB 卡仍有余量；与 Server3090 准备阶段记录的 16.1 GiB 完全一致，"
-          "说明两条链路的显存行为可互相印证。2048² 的 VAE 解码需 `--vae-tiling`，本次未测。")
+          "说明两条链路的显存行为可互相印证。2048² 的 VAE 解码需 `--vae-tiling`，本次未测。"
+          "（该抽测的逐样本记录未入库，数字来自运行日志，复现需重跑。）")
         A("")
         if "fp8" in latency:
             fa = st.median([x["peak_pipeline_allocated_mib"] for x in latency["fp8"]])
@@ -266,6 +267,11 @@ def main():
               f"{fr/1024:.1f} GiB —— BF16 权重所在显存块未被归还给驱动。"
               "换句话说 FP8 省的是「可用显存」的账面数字，不是真实占用；"
               "要在 24 GB 卡上换来显存红利，需要重建成 FP8 后另起进程加载。")
+            mres = max(x["peak_pipeline_reserved_mib"] for x in latency["fp8"])
+            mal = max(x["peak_pipeline_allocated_mib"] for x in latency["fp8"])
+            A(f"（30 条样本的**最大**峰值：预留 {mres/1024:.2f} GiB、已分配 {mal/1024:.2f} GiB；"
+              f"按最大值评估 24 GB 余量 ≈ {(24564-mres)/1024:.1f} GiB。上表峰值列为中位数，"
+              "显存收益只应以 allocated 计。）")
     A("")
 
     # ---- GPU-hours ----
@@ -378,7 +384,7 @@ def main():
         q50 = _st.median([x["denoise_ms"] for x in qrows]) / 1000
         qa = _st.median([x["peak_pipeline_allocated_mib"] for x in qrows]) / 1024
         qr = _st.median([x["peak_pipeline_reserved_mib"] for x in qrows]) / 1024
-        A(f"| B7′ | TorchAO W8A16（INT8 仅权重） | 已实测（{len(qrows)} 条） | {q50:.2f} | "
+        A(f"| B7′ | TorchAO W8A16（INT8 仅权重） | 已实测（{len(qrows)} 条；运行时 int8wo 预设未保留在 PRESETS，复现需按记录手工配置） | {q50:.2f} | "
           f"{bm/1000/q50:.2f}× | {qa:.1f} / {qr:.1f} |")
     A("| B7″ | TorchAO W4A16（INT4 仅权重） | 阻断 | — | — | — |")
     A("| B7‴ | TorchAO W4A8（FP8 激活 + INT4 权重） | 阻断 | — | — | — |")

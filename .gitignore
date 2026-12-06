@@ -26,3 +26,6 @@ _hashes.txt
 # 质量评测的运行日志属于证据（几十 KB），全部保留
 !results/quality_3090/logs/
 !results/quality_3090/**/*.log
+
+# DeepSeek 审阅工作区
+.workbuddy/

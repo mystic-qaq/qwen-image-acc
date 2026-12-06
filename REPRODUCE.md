@@ -163,7 +163,8 @@ python tools/quality_tables.py   # 读 results/quality_3090/**，重算质量表
 报告里没有一个手填的数字：p50/p95、加速比、bootstrap 区间、显存、GPU-hours、
 质量指标（CER / 匹配率 / GenEval / HPS / FID）全部从原始记录计算。
 **已验证**：用本仓库提交的 `results/speed_4090/records/` 重跑 `make_report.py`，输出与
-`results/reports/BASELINE_4090_REPORT.md` 逐字节一致；`quality_tables.py` 重算的表格与
+`results/reports/BASELINE_4090_REPORT.md` 的**数值部分逐字节一致**（§5 为手写定性抽检，不参与重算）；
+`quality_tables.py` 重算的表格与
 `results/reports/QUALITY_REPORT.md` 的数值逐项一致。串过这两条链路，说明记录是完整自洽的。
 
 ## 踩过的坑（复现时容易再遇到）

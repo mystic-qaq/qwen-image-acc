@@ -82,6 +82,9 @@
    劣于 vcache（0.914 vs 0.933）；TaylorSeer 忠实区间缩放版仍救不回 4 步漂移（0.924）；
    Δ-DiT 原调度同预算下优于散点跳层但 1.10× 仍 −4 span，正结果不迁移到文字口径；
    文字感知块缓存 ta12（idea.md 主打）0.924@1.10×，仍被 s3-b 支配。详见报告 §10。
+7. **背景/区域选择性缓存复用：实测无空间（§13）**：把相邻步漂移按"文字 token vs 背景 token"
+   拆分（OCR 框 → 64×64 掩码，文字占比 16–59%），bg/text = 0.95–1.13、32 块全部 ≥0.82——
+   背景并不比文字更稳定，ToCa/RAS 一族的时间平滑前提在 4 步蒸馏下不成立。
 
 > 口径提醒：T 轴数字均为 3090 探索口径；4090 正式加速比需租卡同机配对重测
 > （按每步成本恒定折算，s3-b 预期 ≈1.58 s/张）。共享 GPU 污染过的计时已按步数比折算并标注。
@@ -250,7 +253,7 @@ results/         实验产物，按“一类证据一个目录”分组；导航
     grid/                   Tier 1 σ 网格精调
     step2_90set/            2 步崩塌点 + 90 条长文本验证
     lit_debug8/ lit_confirm30/  文献对照（dcache / taylor-seer / Δ-DiT / ta12）
-    drift/                  块级漂移 profiling、CSV 与热力图
+    drift/                  块级漂移 profiling、CSV 与热力图、文字/背景拆分探针（token_drift/）
     geneval72/              T 轴配置的 GenEval-72 + HPS
 samples/         解码样图
   quality/text/      9 配置 × 3 个代表性 prompt（按逐图 CER 差异挑的）

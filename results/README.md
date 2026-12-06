@@ -14,7 +14,7 @@
 | 人工审计的判定与读图证据 | `text_scoring/audit/`（`audit_gold.jsonl` 314 span、`audit-sheets/` 接触表） |
 | 3 步 vs 4 步的 30 条配对 | `t_axis/step_confirm30/`（`ref/` 与 `s3-b/`，含 `pareto.png`） |
 | 块级缓存负结果 / 阶段敏感度 | `t_axis/budget/`、`t_axis/stage_scan/` |
-| 块级漂移热力图 | `t_axis/drift/drift_heatmap.png`（原始 profile 在 `profile-base/`、`profile-lightning/`） |
+| 块级漂移热力图 | `t_axis/drift/drift_heatmap.png`（原始 profile 在 `profile-base/`、`profile-lightning/`；文字/背景拆分探针在 `token_drift/`，汇总 `drift_split_summary.md`） |
 | 文献对照（dcache/TaylorSeer/Δ-DiT/ta12） | `t_axis/lit_debug8/`（8 题）、`t_axis/lit_confirm30/`（30 条） |
 | GenEval / HPS / Clean-FID | `quality_3090/geneval/`、`quality_3090/coco/` |
 | T 轴配置的 GenEval | `t_axis/geneval72/` |
@@ -64,7 +64,7 @@ results/
       grid/                      Tier 1 σ 网格精调（s3-c/d/e、s2-uniform）
       step2_90set/               2 步崩塌点 + 90 条长文本验证
       lit_debug8/ lit_confirm30/ 文献对照（dcache / taylor-seer / Δ-DiT / ta12）
-      drift/                    块级漂移 profiling、CSV、热力图
+      drift/                    块级漂移 profiling、CSV、热力图、文字/背景拆分探针
       geneval72/                T 轴配置的 GenEval-72 + HPS
 ```
 
@@ -86,7 +86,7 @@ results/
 | `bc<N>-*` | 块级缓存，跳过 N 个 block-forward |
 | `ta12` | 文字感知块缓存（idea.md 主打方案） |
 
-**勿手改**：`tables.md`、`summary.json`、`pareto.png`、`drift_*.csv/png`、`v2/**/summary.json`
+**勿手改**：`tables.md`、`summary.json`、`pareto.png`、`drift_*.csv/png`、`drift_split_summary.md`、`v2/**/summary.json`
 都是脚本产物；改记录后重跑对应脚本即可。
 
 ## 旧路径 → 新路径（给还在用旧笔记的人）

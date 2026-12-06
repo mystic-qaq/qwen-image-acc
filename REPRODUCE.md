@@ -139,16 +139,18 @@ bash harness/quality/score-worker.sh   # 解码 + OCR / HPS / GenEval / Clean-FI
 
 脚本里的根目录是原始运行条件（`/home/xy/image_acc`），换机器改这几行即可。
 
-### 4.2 T 轴文献对照补充（批 6–8，2026-12-06 晚）
+### 4.2 T 轴文献对照补充（批 6–9，2026-12-06 晚–12-07）
 
 ```bash
 bash harness/t_batch6.sh   # dcache / taylor-seer / Δ-DiT 原调度与反序 / bc12 同预算对照 + vcache≡x0cache 等价检查（8 题）
 bash harness/t_batch7.sh   # dcache / taylor-seer / dd-stage 30 条确认 + ta12 文字感知块缓存（8 题）
 bash harness/t_batch8.sh   # ta12 30 条确认
+mkdir -p runs/taxis8 && cp results/t_axis/drift/token_masks.json runs/taxis8/
+bash harness/t_batch9.sh   # 文字/背景 token 漂移拆分探针（8 题，背景复用可行性，报告 §13）
 python tools/t_equiv_check.py --a runs/taxis30/vcache --b runs/taxis30/x0cache --out equiv.json
 ```
 
-脚本根目录同为 `/home/xy/image_acc`（平铺布局）。结果与结论见 `results/reports/T_AXIS_REPORT.md` §10；
+脚本根目录同为 `/home/xy/image_acc`（平铺布局）。结果与结论见 `results/reports/T_AXIS_REPORT.md` §10、§13；
 8 题与 30 条集的 v2 输出**分开存放**（`results/text_scoring/v2_debug8/` 与 `results/text_scoring/v2/`），
 评分器按 run 目录名命名输出，混放会同名覆盖。
 
